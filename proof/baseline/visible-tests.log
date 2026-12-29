@@ -1,0 +1,22 @@
+=== RUN   TestVisibleWindowBoundaries
+--- PASS: TestVisibleWindowBoundaries (0.00s)
+=== RUN   TestVisibleSlidingOverlap
+--- PASS: TestVisibleSlidingOverlap (0.00s)
+=== RUN   TestVisibleElementsAreOrderedByEventTime
+--- PASS: TestVisibleElementsAreOrderedByEventTime (0.00s)
+=== RUN   TestVisibleEventTimeExtractorIsUsed
+--- PASS: TestVisibleEventTimeExtractorIsUsed (0.00s)
+=== RUN   TestVisibleInvalidArguments
+--- PASS: TestVisibleInvalidArguments (0.00s)
+=== RUN   TestVisibleAllowedLatenessLargerThanSlide
+--- PASS: TestVisibleAllowedLatenessLargerThanSlide (0.00s)
+=== RUN   TestVisibleEmptyInputClosesOutput
+--- PASS: TestVisibleEmptyInputClosesOutput (0.00s)
+=== RUN   TestVisibleUpperBoundaryTruncates
+--- PASS: TestVisibleUpperBoundaryTruncates (0.00s)
+=== RUN   TestVisibleWindowBoundaryIsInclusive
+--- PASS: TestVisibleWindowBoundaryIsInclusive (0.00s)
+=== RUN   TestVisibleNoWindowWithoutElements
+--- PASS: TestVisibleNoWindowWithoutElements (0.00s)
+PASS
+ok  	github.com/reugn/go-streams/flow	0.004s

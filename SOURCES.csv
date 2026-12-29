@@ -1,0 +1,15 @@
+item,type,author,created,origin,license,evidence
+sliding window operator (environment/workspace/flow/sliding_window.go),upstream source code,Eugene Rybakov (reugn),2026-01-14,github.com/reugn/go-streams at commit 86444ed,MIT,environment/workspace/LICENSE
+stream interfaces (environment/workspace/streams.go),upstream source code,Eugene Rybakov (reugn),2026-01-14,github.com/reugn/go-streams at commit 86444ed50ec3919596ef7bf9e97f69bc5a3fef3d,MIT,environment/workspace/streams.go
+benchmark harness (environment/workspace/flow/windowbench_test.go),original code,Northwind Task Authors,2026-12-30,written for this task,MIT,environment/workspace/flow/windowbench_test.go
+visible regression suite (environment/workspace/flow/sliding_window_visible_test.go),original code,Northwind Task Authors,2026-12-30,written for this task; behaviour derived from the upstream test,MIT,environment/workspace/flow/sliding_window_visible_test.go
+window specification (environment/workspace/spec/SPEC.md),original text,Northwind Task Authors,2026-12-30,written for this task,MIT,environment/workspace/spec/SPEC.md
+verifier (tests/verify.py tests/rubric_check.py tests/test.sh),original code,Northwind Task Authors,2026-12-30,written for this task,MIT,tests/
+reference solution (solution/),original code,Northwind Task Authors,2026-12-30,modification of the upstream file,MIT,solution/NOTES.md
+mutants (mutants/),original code,Northwind Task Authors,2026-12-30,written for this task,MIT,mutants/mutants.json
+task statement rubric and blocking criteria,original text,Northwind Task Authors,2026-12-30,written for this task,MIT,instruction.md rubric.md blocking-criteria.md
+model attempt (attempts/),model generated code and text,DeepSeek V4.1 Flash via DSH subagent,2026-12-30,independent attempt on a copy of the baseline,MIT,attempts/trial-1/evidence/
+benchmark workload,generated data,Northwind Task Authors,2026-12-30,deterministic splitmix64 generator with the public seed 14263 and the hidden seeds 991 31337 20260101; no real records,MIT (data),environment/workspace/flow/windowbench_test.go
+Go toolchain 1.23,upstream toolchain,Go Authors,2025,toolchain in the golang:1.23-bookworm image; used at build and test time,BSD-3-Clause,https://go.dev/LICENSE
+Debian bookworm base userland,upstream distribution,Debian Project,2023,base of the official Go image; used at build and test time,DFSG and other free licenses,https://www.debian.org/legal/licenses/
+Python 3 interpreter,upstream runtime,Python Software Foundation,2024,used by the verifier inside the image,PSF-2.0,https://docs.python.org/3/license.html

@@ -1,0 +1,7 @@
+# build artefacts
+*.exe
+*.test
+/proof/**/*.tmp
+
+# the attempts directory is kept, the workspace of the trial is not needed
+/attempts/*/workspace/

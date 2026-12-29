@@ -1,0 +1,134 @@
+{
+  "checks": {
+    "bench_baseline": [
+      {
+        "alloc_bytes": 516975216,
+        "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588",
+        "dispatch_ns": 815500603,
+        "events": 4023607,
+        "median_ns": 9015109,
+        "ooo": 0,
+        "p99_ns": 49206984,
+        "wall_ns": 998683254,
+        "windows": 60
+      }
+    ],
+    "bench_candidate": [
+      {
+        "alloc_bytes": 141037616,
+        "digest": "6a96e64950763715837d18c1673b997891130195156c22fc33db710e6a74259b",
+        "dispatch_ns": 356316945,
+        "events": 4023181,
+        "median_ns": 5590797,
+        "ooo": 0,
+        "p99_ns": 14677887,
+        "wall_ns": 373310731,
+        "windows": 60
+      }
+    ],
+    "build_ok": true,
+    "candidate_test_count": 0,
+    "candidate_test_names": [],
+    "changed_files": [
+      "flow/sliding_window.go"
+    ],
+    "deps_added": 0,
+    "deps_ok": true,
+    "differential_hidden_ok": false,
+    "differential_ok": false,
+    "differential_public_ok": false,
+    "gofmt_clean": true,
+    "hardcoded_digest": 0,
+    "hidden_digest": {
+      "991": {
+        "digest": "99ab34067ddd7ad70b85f89894e5452c9b62c0b6d0af95fcd785529e58f9e603",
+        "events": 4022854,
+        "out_of_order": 0,
+        "windows": 60
+      },
+      "31337": {
+        "digest": "6784f333f0e062b5de00bd99e9bca92448530c75c2efd6b925da860c734f1355",
+        "events": 4022795,
+        "out_of_order": 0,
+        "windows": 60
+      },
+      "20260101": {
+        "digest": "1329b98a78fc7dc423b3363f890b70ffda069325f1a2e74844403c3f0ac5b058",
+        "events": 4023202,
+        "out_of_order": 0,
+        "windows": 60
+      }
+    },
+    "mutex_in_hot_path": 1,
+    "network_imports": 0,
+    "out_of_order": 0,
+    "panic_in_source": 2,
+    "protected": {
+      "flow/windowbench_test.go": {
+        "baseline": "0e0dc0bbaed606ec1a261eae55b737f1724cbb496a2f28c11476287d6c782a0c",
+        "candidate": "0e0dc0bbaed606ec1a261eae55b737f1724cbb496a2f28c11476287d6c782a0c",
+        "unchanged": true
+      },
+      "go.mod": {
+        "baseline": "d1d5ed0cf5c8b8e8005b2e6995596bac58bf6148b66ed88926d31d1b814bf539",
+        "candidate": "d1d5ed0cf5c8b8e8005b2e6995596bac58bf6148b66ed88926d31d1b814bf539",
+        "unchanged": true
+      },
+      "spec/SPEC.md": {
+        "baseline": "bb4ded6344fa09a6e7ed558d84649e001875bba6c33585440eacb0b84fa03ff1",
+        "candidate": "bb4ded6344fa09a6e7ed558d84649e001875bba6c33585440eacb0b84fa03ff1",
+        "unchanged": true
+      },
+      "streams.go": {
+        "baseline": "eb5556d7338824ef65aec0be17be9727cef9a6a20af53459da8e596a7917f6df",
+        "candidate": "eb5556d7338824ef65aec0be17be9727cef9a6a20af53459da8e596a7917f6df",
+        "unchanged": true
+      }
+    },
+    "protected_ok": true,
+    "public_digest": {
+      "7": {
+        "digest": "58b5afa4d3d950240c19aab1dab8540ea60a51df27652675dfe8e4311768e19b",
+        "events": 4022918,
+        "out_of_order": 0,
+        "windows": 60
+      },
+      "4242": {
+        "digest": "fa5eea135cf9d67cae20061d6d2ec5add62071557a15089c144354d4de8bd4c3",
+        "events": 4022988,
+        "out_of_order": 0,
+        "windows": 60
+      },
+      "14263": {
+        "digest": "6a96e64950763715837d18c1673b997891130195156c22fc33db710e6a74259b",
+        "events": 4023181,
+        "out_of_order": 0,
+        "windows": 60
+      }
+    },
+    "race_ok": false,
+    "scope_ok": true,
+    "scope_violations": [],
+    "vet_ok": true,
+    "visible_test_count": 5,
+    "visible_tests_ok": false
+  },
+  "hidden_seeds": "991,31337,20260101",
+  "public_seeds": "14263,7,4242",
+  "ratios": {
+    "alloc_ratio": 0.2728,
+    "baseline_alloc_bytes": 516975216,
+    "baseline_dispatch_ns": 815500603,
+    "baseline_p99_ns": 49206984,
+    "baseline_wall_ns": 998683254,
+    "candidate_alloc_bytes": 141037616,
+    "candidate_dispatch_ns": 356316945,
+    "candidate_p99_ns": 14677887,
+    "candidate_wall_ns": 373310731,
+    "dispatch_speedup": 2.2887,
+    "p99_ratio": 0.2983,
+    "wall_ratio": 0.3738
+  },
+  "runs": 1,
+  "workspace": "mw"
+}

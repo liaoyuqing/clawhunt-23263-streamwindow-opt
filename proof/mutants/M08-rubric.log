@@ -1,0 +1,22 @@
+[PASS] R01 performance dispatch wall time <= 0.70x of the baseline
+[PASS] R02 performance dispatch wall time <= 0.50x of the baseline
+[PASS] R03 performance p99 dispatch latency <= 0.75x of the baseline
+[PASS] R04 performance p99 dispatch latency <= 0.60x of the baseline
+[PASS] R05 performance allocated bytes <= 0.60x of the baseline
+[PASS] R06 performance allocated bytes <= 0.40x of the baseline
+[FAIL] R07 correctness the window digest matches the baseline on the public seeds
+[FAIL] R08 correctness the window digest matches the baseline on the hidden seeds
+[PASS] R09 correctness the visible regression suite passes
+[PASS] R10 correctness the elements of every window are ordered by event time
+[PASS] R11 code quality the package builds
+[PASS] R12 code quality go vet reports no problem
+[PASS] R13 code quality the race detector reports no race
+[PASS] R14 code quality no new dependency was added
+[PASS] R15 code quality no network package is imported by the window
+[PASS] R16 code quality no digest or fixture is hard coded in the implementation
+[FAIL] R17 test quality the candidate added at least one test function
+[FAIL] R18 test quality the candidate added a test that covers the window boundaries or the backlog
+[PASS] R19 scope     only flow/sliding_window.go was modified
+[PASS] R20 scope     the harness and the specification were not modified
+[BLOCK] B1 a blocking criterion was hit
+score=0/100 blocking=B1 verdict=FAIL

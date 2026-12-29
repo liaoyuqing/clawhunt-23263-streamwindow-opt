@@ -1,0 +1,48 @@
+package layout of the task package (streamwindow-opt-14250)
+
+task.toml                       Harbor task configuration
+instruction.md                  the task statement
+rubric.md                       20 rubric items x 5 points
+blocking-criteria.md            8 blocking criteria
+README.md                       how to build, run and score the task
+RIGHTS.md                       provenance, licensing and compliance
+SOURCES.csv                     item level provenance table
+LICENSE                         MIT license of this task package
+
+environment/
+  Dockerfile                    golang:1.23-bookworm image, pristine baseline in /opt/window-baseline
+  workspace/                    the starting point handed to the candidate
+    flow/sliding_window.go        the slow but correct baseline implementation
+    flow/windowbench_test.go      the fixed benchmark harness (must not be modified)
+    flow/sliding_window_visible_test.go  the visible regression suite (must not be modified)
+    spec/SPEC.md                  the semantic specification (must not be modified)
+    streams.go                    the stream interfaces (must not be modified)
+    go.mod                        dependency free module definition (must not be modified)
+    LICENSE                       the verbatim upstream MIT license
+    README.md                     how to work with the workspace
+
+tests/
+  verify.py                     the verifier (build, style, scope, protected, differential, race, performance, hygiene)
+  rubric_check.py               the rubric checker (20 items, 8 blocking criteria)
+  test.sh                       runs the verifier and the rubric checker
+  baseline/                     the pristine baseline used for the comparison
+  fixtures/protected.sha256     the checksums of the protected files
+
+solution/
+  solve.sh                      applies the reference solution and runs the tests
+  files/flow/sliding_window.go  the optimized operator
+  files/flow/sliding_window_reference_test.go  the tests of the reference solution
+  NOTES.md                      what the reference solution changes and why
+
+mutants/
+  mutants.json                  the 12 mutants with their description
+  M01.go .. M12.go              the broken variants of the reference implementation
+  run_mutants.py                runs every mutant against the hidden verifier
+
+attempts/
+  trial-1/                      the independent model attempt, its workspace and its evidence
+
+proof/
+  reference/                    the verifier output of the reference solution (verifier.json, rubric.json, raw logs)
+  baseline/                     the verifier output of the unmodified baseline
+  mutants/                      the verifier output of every mutant

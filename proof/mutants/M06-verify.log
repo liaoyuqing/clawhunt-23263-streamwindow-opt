@@ -1,0 +1,66 @@
+{
+  "bench_baseline": [
+    {
+      "alloc_bytes": 516965248,
+      "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588",
+      "dispatch_ns": 427834815,
+      "events": 4023607,
+      "median_ns": 7059950,
+      "ooo": 0,
+      "p99_ns": 16716686,
+      "wall_ns": 529331241,
+      "windows": 60
+    }
+  ],
+  "bench_candidate": [
+    {
+      "alloc_bytes": 437257328,
+      "digest": "317a1809dba9af7284ea52bbfbeca2f06531012505ecf54ab0c5097b720f1a34",
+      "dispatch_ns": 512217718,
+      "events": 9828234,
+      "median_ns": 7738028,
+      "ooo": 0,
+      "p99_ns": 23919620,
+      "wall_ns": 521669886,
+      "windows": 60
+    }
+  ],
+  "build_ok": true,
+  "candidate_test_count": 0,
+  "candidate_test_names": [],
+  "changed_files": [
+    "flow/sliding_window.go"
+  ],
+  "deps_added": 0,
+  "deps_ok": true,
+  "differential_hidden_ok": false,
+  "differential_ok": false,
+  "differential_public_ok": false,
+  "gofmt_clean": false,
+  "hardcoded_digest": 0,
+  "mutex_in_hot_path": 1,
+  "network_imports": 0,
+  "out_of_order": 0,
+  "panic_in_source": 2,
+  "protected_ok": true,
+  "race_ok": false,
+  "scope_ok": true,
+  "scope_violations": [],
+  "vet_ok": true,
+  "visible_test_count": 9,
+  "visible_tests_ok": false
+}
+{
+  "alloc_ratio": 0.8458,
+  "baseline_alloc_bytes": 516965248,
+  "baseline_dispatch_ns": 427834815,
+  "baseline_p99_ns": 16716686,
+  "baseline_wall_ns": 529331241,
+  "candidate_alloc_bytes": 437257328,
+  "candidate_dispatch_ns": 512217718,
+  "candidate_p99_ns": 23919620,
+  "candidate_wall_ns": 521669886,
+  "dispatch_speedup": 0.8353,
+  "p99_ratio": 1.4309,
+  "wall_ratio": 0.9855
+}

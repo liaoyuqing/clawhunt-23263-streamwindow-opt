@@ -1,0 +1,50 @@
+[
+  {
+    "id": "M01",
+    "desc": "drops the elements that fall out of the window range (they are never removed from the backlog)"
+  },
+  {
+    "id": "M02",
+    "desc": "off-by-one in the merge, the last arrival of every tick is lost"
+  },
+  {
+    "id": "M03",
+    "desc": "emits one element less per window"
+  },
+  {
+    "id": "M04",
+    "desc": "does not merge the late arrivals into the backlog, they are silently dropped"
+  },
+  {
+    "id": "M05",
+    "desc": "sorts the arrivals by descending event time"
+  },
+  {
+    "id": "M06",
+    "desc": "does not advance the lower boundary, every window repeats the same elements"
+  },
+  {
+    "id": "M07",
+    "desc": "emits the elements in the reverse order"
+  },
+  {
+    "id": "M08",
+    "desc": "drops every tenth arrival to gain speed"
+  },
+  {
+    "id": "M09",
+    "desc": "advances the lower boundary twice, so the windows are too short"
+  },
+  {
+    "id": "M10",
+    "desc": "allocates a new window slice for every dispatch and never releases the backlog"
+  },
+  {
+    "id": "M11",
+    "desc": "uses the processing time instead of the event time for the ordering"
+  },
+  {
+    "id": "M12",
+    "desc": "drops the whole backlog on every dispatch, which also destroys the window contents"
+  }
+]

@@ -1,0 +1,17 @@
+Reference solution and baseline, measured inside the task container
+(image streamwindow-opt-14264, golang:1.23-bookworm, 4 vCPU, 4 GB, 5 runs, median)
+
+                          baseline          reference        ratio
+dispatch wall time      621852313 ns       276367565 ns      0.44x   (2.25x faster)
+p99 dispatch latency     24425309 ns        11330428 ns      0.46x
+allocated bytes          516960240          141054000        0.27x
+total wall time         770939280 ns       287760052 ns      0.37x
+windows emitted               60                   60          same
+events emitted           4023607             4023607          same
+digest (public seed)      94d84b6f...         94d84b6f...      identical
+out of order elements          0                    0          same
+
+rubric score (reference)  100/100  verdict PASS  blocking none
+rubric score (baseline)    60/100  verdict FAIL  blocking none
+
+mutants: MUTANTS_RESULT total=12 killed=12

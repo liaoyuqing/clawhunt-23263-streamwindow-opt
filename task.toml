@@ -1,0 +1,24 @@
+version = "1.0"
+
+[metadata]
+task_id = "streamwindow-opt-14250"
+author_name = "Northwind Task Authors"
+difficulty = "expert"
+category = "performance"
+tags = ["performance", "streaming", "go", "optimization", "sliding-window", "event-time"]
+expert_time_estimate_min = 240
+junior_time_estimate_min = 720
+
+[agent]
+timeout_sec = 7200
+
+[verifier]
+timeout_sec = 2400
+
+[environment]
+build_timeout_sec = 900
+cpus = 4
+memory_mb = 4096
+storage_mb = 8192
+gpus = 0
+allow_internet = false

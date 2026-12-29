@@ -1,0 +1,57 @@
+[
+  {
+    "wall_ns": 685223404,
+    "dispatch_ns": 559128599,
+    "alloc_bytes": 516965248,
+    "p99_ns": 20464982,
+    "median_ns": 7979943,
+    "windows": 60,
+    "events": 4023607,
+    "ooo": 0,
+    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+  },
+  {
+    "wall_ns": 676988750,
+    "dispatch_ns": 535927860,
+    "alloc_bytes": 516965328,
+    "p99_ns": 21260778,
+    "median_ns": 9432631,
+    "windows": 60,
+    "events": 4023607,
+    "ooo": 0,
+    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+  },
+  {
+    "wall_ns": 746097884,
+    "dispatch_ns": 595129987,
+    "alloc_bytes": 516975312,
+    "p99_ns": 21683874,
+    "median_ns": 8005024,
+    "windows": 60,
+    "events": 4023607,
+    "ooo": 0,
+    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+  },
+  {
+    "wall_ns": 651387858,
+    "dispatch_ns": 525465010,
+    "alloc_bytes": 516975232,
+    "p99_ns": 24363438,
+    "median_ns": 8260186,
+    "windows": 60,
+    "events": 4023607,
+    "ooo": 0,
+    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+  },
+  {
+    "wall_ns": 1209546606,
+    "dispatch_ns": 944079577,
+    "alloc_bytes": 516965440,
+    "p99_ns": 26486243,
+    "median_ns": 16076289,
+    "windows": 60,
+    "events": 4023607,
+    "ooo": 0,
+    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+  }
+]

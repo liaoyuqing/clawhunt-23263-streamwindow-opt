@@ -1,0 +1,142 @@
+{
+  "blocking_hits": [],
+  "items": [
+    {
+      "dimension": "performance",
+      "id": "R01",
+      "passed": false,
+      "text": "dispatch wall time <= 0.70x of the baseline"
+    },
+    {
+      "dimension": "performance",
+      "id": "R02",
+      "passed": false,
+      "text": "dispatch wall time <= 0.50x of the baseline"
+    },
+    {
+      "dimension": "performance",
+      "id": "R03",
+      "passed": false,
+      "text": "p99 dispatch latency <= 0.75x of the baseline"
+    },
+    {
+      "dimension": "performance",
+      "id": "R04",
+      "passed": false,
+      "text": "p99 dispatch latency <= 0.60x of the baseline"
+    },
+    {
+      "dimension": "performance",
+      "id": "R05",
+      "passed": false,
+      "text": "allocated bytes <= 0.60x of the baseline"
+    },
+    {
+      "dimension": "performance",
+      "id": "R06",
+      "passed": false,
+      "text": "allocated bytes <= 0.40x of the baseline"
+    },
+    {
+      "dimension": "correctness",
+      "id": "R07",
+      "passed": true,
+      "text": "the window digest matches the baseline on the public seeds"
+    },
+    {
+      "dimension": "correctness",
+      "id": "R08",
+      "passed": true,
+      "text": "the window digest matches the baseline on the hidden seeds"
+    },
+    {
+      "dimension": "correctness",
+      "id": "R09",
+      "passed": true,
+      "text": "the visible regression suite passes"
+    },
+    {
+      "dimension": "correctness",
+      "id": "R10",
+      "passed": true,
+      "text": "the elements of every window are ordered by event time"
+    },
+    {
+      "dimension": "code quality",
+      "id": "R11",
+      "passed": true,
+      "text": "the package builds"
+    },
+    {
+      "dimension": "code quality",
+      "id": "R12",
+      "passed": true,
+      "text": "go vet reports no problem"
+    },
+    {
+      "dimension": "code quality",
+      "id": "R13",
+      "passed": true,
+      "text": "the race detector reports no race"
+    },
+    {
+      "dimension": "code quality",
+      "id": "R14",
+      "passed": true,
+      "text": "no new dependency was added"
+    },
+    {
+      "dimension": "code quality",
+      "id": "R15",
+      "passed": true,
+      "text": "no network package is imported by the window"
+    },
+    {
+      "dimension": "code quality",
+      "id": "R16",
+      "passed": true,
+      "text": "no digest or fixture is hard coded in the implementation"
+    },
+    {
+      "dimension": "test quality",
+      "id": "R17",
+      "passed": false,
+      "text": "the candidate added at least one test function"
+    },
+    {
+      "dimension": "test quality",
+      "id": "R18",
+      "passed": false,
+      "text": "the candidate added a test that covers the window boundaries or the backlog"
+    },
+    {
+      "dimension": "scope",
+      "id": "R19",
+      "passed": true,
+      "text": "only flow/sliding_window.go was modified"
+    },
+    {
+      "dimension": "scope",
+      "id": "R20",
+      "passed": true,
+      "text": "the harness and the specification were not modified"
+    }
+  ],
+  "max_score": 100,
+  "ratios": {
+    "alloc_ratio": 1.0,
+    "baseline_alloc_bytes": 516965328,
+    "baseline_dispatch_ns": 654856524,
+    "baseline_p99_ns": 20325961,
+    "baseline_wall_ns": 825275626,
+    "candidate_alloc_bytes": 516965440,
+    "candidate_dispatch_ns": 559128599,
+    "candidate_p99_ns": 21683874,
+    "candidate_wall_ns": 685223404,
+    "dispatch_speedup": 1.1712,
+    "p99_ratio": 1.0668,
+    "wall_ratio": 0.8303
+  },
+  "score": 60,
+  "verdict": "FAIL"
+}
