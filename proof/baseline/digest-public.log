@@ -1,7 +1,7 @@
 === RUN   TestWindowDigest
-    windowbench_test.go:257: DIGEST seed=14263 windows=60 events=4023607 ooo=0 digest=94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588
-    windowbench_test.go:257: DIGEST seed=7 windows=60 events=4023344 ooo=0 digest=b80162b131acf4bf11dcdb296f955d86c11426db685e571de4ab2d6c60383e3f
-    windowbench_test.go:257: DIGEST seed=4242 windows=60 events=4023414 ooo=0 digest=8243deed9bc29d5f9045ee528ed037707cb64aca762484f928f3a60f5fbb0b2a
---- PASS: TestWindowDigest (3.03s)
+    windowbench_test.go:301: DIGEST seed=14263 windows=120 events=6347929 ooo=0 digest=57a85ba9a0294b41ab40d9c4f3af2a527f58787de9c5d32a672e846ba2a1995a
+    windowbench_test.go:301: DIGEST seed=7 windows=120 events=6366164 ooo=0 digest=49e4ddb62332bb07f360d993f49f04d55597a852d946a8f90ae170a22d17674c
+    windowbench_test.go:301: DIGEST seed=4242 windows=120 events=6319853 ooo=0 digest=126d8843bf840a21a4ecac0e5ca22c51008c7e83a010a725da472b0398c14f5d
+--- PASS: TestWindowDigest (4.07s)
 PASS
-ok  	github.com/reugn/go-streams/flow	3.069s
+ok  	github.com/reugn/go-streams/flow	4.086s

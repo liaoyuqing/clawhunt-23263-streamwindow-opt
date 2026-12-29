@@ -2,28 +2,28 @@
   "checks": {
     "bench_baseline": [
       {
-        "alloc_bytes": 516965232,
-        "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588",
-        "dispatch_ns": 448268201,
-        "events": 4023607,
-        "median_ns": 7147182,
+        "alloc_bytes": 1159850608,
+        "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd",
+        "dispatch_ns": 794738285,
+        "events": 5763245,
+        "median_ns": 13924669,
         "ooo": 0,
-        "p99_ns": 18714995,
-        "wall_ns": 555698235,
+        "p99_ns": 25737755,
+        "wall_ns": 1023046044,
         "windows": 60
       }
     ],
     "bench_candidate": [
       {
-        "alloc_bytes": 4270256,
-        "digest": "b0452c977317cf9ea14dc32dda88a3a1ea8eadebfdabd380dd8e887ab9f244c7",
-        "dispatch_ns": 2404705,
-        "events": 12180,
-        "median_ns": 71,
+        "alloc_bytes": 5139424,
+        "digest": "62e617677a016bc0627033fca276f3dd6a5291c0df667b93db9fd20cca44eb12",
+        "dispatch_ns": 18097576,
+        "events": 155633,
+        "median_ns": 279965,
         "ooo": 0,
-        "p99_ns": 2072483,
-        "wall_ns": 6370238,
-        "windows": 2
+        "p99_ns": 669682,
+        "wall_ns": 25863022,
+        "windows": 60
       }
     ],
     "build_ok": true,
@@ -37,26 +37,26 @@
     "differential_hidden_ok": false,
     "differential_ok": false,
     "differential_public_ok": false,
-    "gofmt_clean": false,
+    "gofmt_clean": true,
     "hardcoded_digest": 0,
     "hidden_digest": {
       "991": {
-        "digest": "862c100003cdc9d808859664b3ba4afc1e4d14a0b45e551eab4bf5b7f6788f5c",
-        "events": 12185,
+        "digest": "c61ea23028cd65f777a3fc5e40a61ce15022a99f5ada57faa373509e9dc94e60",
+        "events": 127487,
         "out_of_order": 0,
-        "windows": 2
+        "windows": 120
       },
       "31337": {
-        "digest": "bb5dc2bf40bd3ed999b73958024dd15e5c8b24123a708457c9f16474819595cf",
-        "events": 12183,
+        "digest": "6c516d210fd9568af0e26c4bbf7662e8cf26513474a79e734762e1ac1915639d",
+        "events": 186381,
         "out_of_order": 0,
-        "windows": 2
+        "windows": 120
       },
       "20260101": {
-        "digest": "8f09f6319c631edc8d99adcd303ced2a59a3a98753255bd085bf9cbabf54bf4b",
-        "events": 12232,
+        "digest": "94128d5d4bd67289bcf631df3a31214d99e5f98c57db5a22e40d4f1c216af6ca",
+        "events": 410272,
         "out_of_order": 0,
-        "windows": 2
+        "windows": 120
       }
     },
     "mutex_in_hot_path": 1,
@@ -65,8 +65,8 @@
     "panic_in_source": 2,
     "protected": {
       "flow/windowbench_test.go": {
-        "baseline": "0e0dc0bbaed606ec1a261eae55b737f1724cbb496a2f28c11476287d6c782a0c",
-        "candidate": "0e0dc0bbaed606ec1a261eae55b737f1724cbb496a2f28c11476287d6c782a0c",
+        "baseline": "8257494adb99dcafeea3437c79397cea27c2d29c4fa0b26fcc42c212e2cac917",
+        "candidate": "8257494adb99dcafeea3437c79397cea27c2d29c4fa0b26fcc42c212e2cac917",
         "unchanged": true
       },
       "go.mod": {
@@ -75,8 +75,8 @@
         "unchanged": true
       },
       "spec/SPEC.md": {
-        "baseline": "bb4ded6344fa09a6e7ed558d84649e001875bba6c33585440eacb0b84fa03ff1",
-        "candidate": "bb4ded6344fa09a6e7ed558d84649e001875bba6c33585440eacb0b84fa03ff1",
+        "baseline": "33aef1fded098378b4111c70c184c6993c9a6a45502b07813fe8f0999fa2a2a8",
+        "candidate": "33aef1fded098378b4111c70c184c6993c9a6a45502b07813fe8f0999fa2a2a8",
         "unchanged": true
       },
       "streams.go": {
@@ -88,22 +88,22 @@
     "protected_ok": true,
     "public_digest": {
       "7": {
-        "digest": "0bde59400b3b09f1afb63bbebaecb0744be11e3c8ab94b32df5a02cf83eb7fe2",
-        "events": 12213,
+        "digest": "a498cc0481cb87bf3acc8081c1079ba90187ff171dfd2a509b31edc3b43806ca",
+        "events": 273377,
         "out_of_order": 0,
-        "windows": 2
+        "windows": 120
       },
       "4242": {
-        "digest": "6df81d164af28cce406bfc61aa151b3ab2a97b3a76259045e6b093d3201e51a1",
-        "events": 12222,
+        "digest": "9dc8dd84398b7acc61608454a311e31d86da19f063a9cdeb4520a6aeebdc8360",
+        "events": 90503,
         "out_of_order": 0,
-        "windows": 2
+        "windows": 120
       },
       "14263": {
-        "digest": "b0452c977317cf9ea14dc32dda88a3a1ea8eadebfdabd380dd8e887ab9f244c7",
-        "events": 12180,
+        "digest": "388634fb34c2d819a0f9e99811a72de9a5bb18343d1a78c922c8921fcb2b10ab",
+        "events": 203770,
         "out_of_order": 0,
-        "windows": 2
+        "windows": 120
       }
     },
     "race_ok": false,
@@ -116,18 +116,18 @@
   "hidden_seeds": "991,31337,20260101",
   "public_seeds": "14263,7,4242",
   "ratios": {
-    "alloc_ratio": 0.0083,
-    "baseline_alloc_bytes": 516965232,
-    "baseline_dispatch_ns": 448268201,
-    "baseline_p99_ns": 18714995,
-    "baseline_wall_ns": 555698235,
-    "candidate_alloc_bytes": 4270256,
-    "candidate_dispatch_ns": 2404705,
-    "candidate_p99_ns": 2072483,
-    "candidate_wall_ns": 6370238,
-    "dispatch_speedup": 186.413,
-    "p99_ratio": 0.1107,
-    "wall_ratio": 0.0115
+    "alloc_ratio": 0.0044,
+    "baseline_alloc_bytes": 1159850608,
+    "baseline_dispatch_ns": 794738285,
+    "baseline_p99_ns": 25737755,
+    "baseline_wall_ns": 1023046044,
+    "candidate_alloc_bytes": 5139424,
+    "candidate_dispatch_ns": 18097576,
+    "candidate_p99_ns": 669682,
+    "candidate_wall_ns": 25863022,
+    "dispatch_speedup": 43.9141,
+    "p99_ratio": 0.026,
+    "wall_ratio": 0.0253
   },
   "runs": 1,
   "workspace": "mw"

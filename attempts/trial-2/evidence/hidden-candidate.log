@@ -1,0 +1,14 @@
+﻿=== RUN   TestWindowDigest
+windowbench_test.go:301: DIGEST seed=14263 windows=120 events=6347929 ooo=0 digest=57a85ba9a0294b41ab40d9c4f3af2a527f58787de9c5d32a672e846ba2a1995a
+windowbench_test.go:301: DIGEST seed=7 windows=120 events=6366164 ooo=0 digest=49e4ddb62332bb07f360d993f49f04d55597a852d946a8f90ae170a22d17674c
+windowbench_test.go:301: DIGEST seed=4242 windows=120 events=6319853 ooo=0 digest=126d8843bf840a21a4ecac0e5ca22c51008c7e83a010a725da472b0398c14f5d
+windowbench_test.go:301: DIGEST seed=1 windows=120 events=6424452 ooo=0 digest=fa3e8286393ce7c4674cef740984b3cc04ed025f6140318acf4ed2dccd4d6eac
+windowbench_test.go:301: DIGEST seed=2 windows=120 events=6405861 ooo=0 digest=49fa16764ce16fa5e536dab194fd5c762f031065205fb02e3e47511a67117545
+windowbench_test.go:301: DIGEST seed=3 windows=120 events=6376914 ooo=0 digest=3999fa6e3e18141034c2b3619c5ee151a3fd719f58f7b6637a8960061d8f5840
+windowbench_test.go:301: DIGEST seed=4 windows=120 events=6408106 ooo=0 digest=2562d14d8158d1a486338ba4cf75b8fce64caae041652cf689831e5c3269ee54
+windowbench_test.go:301: DIGEST seed=5 windows=120 events=6317801 ooo=0 digest=a126445ace92931b51a7e171c6a1b65ad0ef403ec3780d1063844914b832905a
+windowbench_test.go:301: DIGEST seed=99 windows=120 events=6425104 ooo=0 digest=c481d2bdebcde28d4d38686a5d920597706a660d5f8a638c2093ea3775f55be9
+windowbench_test.go:301: DIGEST seed=12345 windows=120 events=6423764 ooo=0 digest=570b642cccca884ab5d3fac3793247536a0fa905190be1b8a1b57bda7a8519d7
+windowbench_test.go:301: DIGEST seed=31337 windows=120 events=6344470 ooo=0 digest=b6c17c8d2356652ab350e8017a96071e386e386ca05713c79385ffef9c97e086
+windowbench_test.go:301: DIGEST seed=999983 windows=120 events=6388246 ooo=0 digest=09b2965ff4ac52e5b7c9572beabc26b24c440f2593ccf01cab1f740c937dd48e
+--- PASS: TestWindowDigest (3.25s)

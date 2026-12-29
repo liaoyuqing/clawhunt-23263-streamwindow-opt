@@ -1,17 +1,22 @@
-Reference solution and baseline, measured inside the task container
-(image streamwindow-opt-14264, golang:1.23-bookworm, 4 vCPU, 4 GB, 5 runs, median)
+Reference solution and baseline, measured inside the hardened task container
+(image streamwindow-opt-14264, golang:1.23-bookworm, 4 vCPU, 4 GB, 5 interleaved runs, median)
+
+Hardening v2: producer clock 2.0x the window trigger, 20% of arrivals from the
+previous one or two intervals, digest also covers a workload that crosses the
+UnixNano int64 wrap (year 2262); thresholds dispatch <=0.40x, p99 <=0.60x,
+allocated bytes <=0.30x.
 
                           baseline          reference        ratio
-dispatch wall time      621852313 ns       276367565 ns      0.44x   (2.25x faster)
-p99 dispatch latency     24425309 ns        11330428 ns      0.46x
-allocated bytes          516960240          141054000        0.27x
-total wall time         770939280 ns       287760052 ns      0.37x
-windows emitted               60                   60          same
-events emitted           4023607             4023607          same
-digest (public seed)      94d84b6f...         94d84b6f...      identical
-out of order elements          0                    0          same
+dispatch wall time      918560098 ns       291633825 ns      0.32x   (3.15x faster)
+p99 dispatch latency     39811406 ns        22012985 ns      0.55x
+allocated bytes         1159855600         276998304         0.24x
+total wall time         1191738518 ns       302378720 ns      0.25x
+windows emitted              120                120          same (60 bench + 60 wrap)
+events emitted           5763245            5763245          same
+digest (public seed)      57a85ba9...        57a85ba9...      identical
+out of order elements           0                  0          same
 
 rubric score (reference)  100/100  verdict PASS  blocking none
 rubric score (baseline)    60/100  verdict FAIL  blocking none
 
-mutants: MUTANTS_RESULT total=12 killed=12
+mutants: MUTANTS_RESULT total=12 killed=12 (M10 scores 75 FAIL without blocking, the others B1/B8)

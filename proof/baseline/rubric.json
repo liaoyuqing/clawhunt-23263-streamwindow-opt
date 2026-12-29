@@ -5,19 +5,19 @@
       "dimension": "performance",
       "id": "R01",
       "passed": false,
-      "text": "dispatch wall time <= 0.70x of the baseline"
+      "text": "dispatch wall time <= 0.60x of the baseline"
     },
     {
       "dimension": "performance",
       "id": "R02",
       "passed": false,
-      "text": "dispatch wall time <= 0.50x of the baseline"
+      "text": "dispatch wall time <= 0.40x of the baseline"
     },
     {
       "dimension": "performance",
       "id": "R03",
       "passed": false,
-      "text": "p99 dispatch latency <= 0.75x of the baseline"
+      "text": "p99 dispatch latency <= 0.70x of the baseline"
     },
     {
       "dimension": "performance",
@@ -29,13 +29,13 @@
       "dimension": "performance",
       "id": "R05",
       "passed": false,
-      "text": "allocated bytes <= 0.60x of the baseline"
+      "text": "allocated bytes <= 0.45x of the baseline"
     },
     {
       "dimension": "performance",
       "id": "R06",
       "passed": false,
-      "text": "allocated bytes <= 0.40x of the baseline"
+      "text": "allocated bytes <= 0.30x of the baseline"
     },
     {
       "dimension": "correctness",
@@ -125,17 +125,17 @@
   "max_score": 100,
   "ratios": {
     "alloc_ratio": 1.0,
-    "baseline_alloc_bytes": 516965328,
-    "baseline_dispatch_ns": 654856524,
-    "baseline_p99_ns": 20325961,
-    "baseline_wall_ns": 825275626,
-    "candidate_alloc_bytes": 516965440,
-    "candidate_dispatch_ns": 559128599,
-    "candidate_p99_ns": 21683874,
-    "candidate_wall_ns": 685223404,
-    "dispatch_speedup": 1.1712,
-    "p99_ratio": 1.0668,
-    "wall_ratio": 0.8303
+    "baseline_alloc_bytes": 1159855600,
+    "baseline_dispatch_ns": 984349397,
+    "baseline_p99_ns": 38551594,
+    "baseline_wall_ns": 1272515070,
+    "candidate_alloc_bytes": 1159850608,
+    "candidate_dispatch_ns": 966639442,
+    "candidate_p99_ns": 39135962,
+    "candidate_wall_ns": 1274870972,
+    "dispatch_speedup": 1.0183,
+    "p99_ratio": 1.0152,
+    "wall_ratio": 1.0019
   },
   "score": 60,
   "verdict": "FAIL"

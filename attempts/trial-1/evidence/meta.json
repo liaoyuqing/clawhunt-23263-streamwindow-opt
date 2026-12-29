@@ -1,0 +1,6 @@
+{
+  "model": "deepseek-v4.1-flash",
+  "duration_sec": 3900,
+  "attempts": 4,
+  "reached_targets": true
+}

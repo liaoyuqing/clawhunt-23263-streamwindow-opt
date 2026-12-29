@@ -1,27 +1,27 @@
 {
   "bench_baseline": [
     {
-      "alloc_bytes": 516965440,
-      "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588",
-      "dispatch_ns": 453797978,
-      "events": 4023607,
-      "median_ns": 7028847,
+      "alloc_bytes": 1159845712,
+      "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd",
+      "dispatch_ns": 838971579,
+      "events": 5763245,
+      "median_ns": 13235539,
       "ooo": 0,
-      "p99_ns": 17201260,
-      "wall_ns": 569731903,
+      "p99_ns": 28222037,
+      "wall_ns": 1069439802,
       "windows": 60
     }
   ],
   "bench_candidate": [
     {
-      "alloc_bytes": 19927072,
-      "digest": "dd872ab20d5ec3307ae0fa04d94d49296632f9e3ce93d940225122864854d291",
-      "dispatch_ns": 125478714,
-      "events": 597232,
-      "median_ns": 1954310,
+      "alloc_bytes": 139640880,
+      "digest": "6b904afa764e89cc1870036472953ee43f5ecd305d7849de4d34c5c4922bbbe0",
+      "dispatch_ns": 166727718,
+      "events": 2884644,
+      "median_ns": 2253208,
       "ooo": 0,
-      "p99_ns": 3645547,
-      "wall_ns": 134933805,
+      "p99_ns": 10201169,
+      "wall_ns": 176840365,
       "windows": 60
     }
   ],
@@ -36,7 +36,7 @@
   "differential_hidden_ok": false,
   "differential_ok": false,
   "differential_public_ok": false,
-  "gofmt_clean": false,
+  "gofmt_clean": true,
   "hardcoded_digest": 0,
   "mutex_in_hot_path": 1,
   "network_imports": 0,
@@ -51,16 +51,16 @@
   "visible_tests_ok": true
 }
 {
-  "alloc_ratio": 0.0385,
-  "baseline_alloc_bytes": 516965440,
-  "baseline_dispatch_ns": 453797978,
-  "baseline_p99_ns": 17201260,
-  "baseline_wall_ns": 569731903,
-  "candidate_alloc_bytes": 19927072,
-  "candidate_dispatch_ns": 125478714,
-  "candidate_p99_ns": 3645547,
-  "candidate_wall_ns": 134933805,
-  "dispatch_speedup": 3.6165,
-  "p99_ratio": 0.2119,
-  "wall_ratio": 0.2368
+  "alloc_ratio": 0.1204,
+  "baseline_alloc_bytes": 1159845712,
+  "baseline_dispatch_ns": 838971579,
+  "baseline_p99_ns": 28222037,
+  "baseline_wall_ns": 1069439802,
+  "candidate_alloc_bytes": 139640880,
+  "candidate_dispatch_ns": 166727718,
+  "candidate_p99_ns": 10201169,
+  "candidate_wall_ns": 176840365,
+  "dispatch_speedup": 5.032,
+  "p99_ratio": 0.3615,
+  "wall_ratio": 0.1654
 }

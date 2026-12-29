@@ -5,19 +5,19 @@
       "dimension": "performance",
       "id": "R01",
       "passed": true,
-      "text": "dispatch wall time <= 0.70x of the baseline"
+      "text": "dispatch wall time <= 0.60x of the baseline"
     },
     {
       "dimension": "performance",
       "id": "R02",
       "passed": true,
-      "text": "dispatch wall time <= 0.50x of the baseline"
+      "text": "dispatch wall time <= 0.40x of the baseline"
     },
     {
       "dimension": "performance",
       "id": "R03",
       "passed": true,
-      "text": "p99 dispatch latency <= 0.75x of the baseline"
+      "text": "p99 dispatch latency <= 0.70x of the baseline"
     },
     {
       "dimension": "performance",
@@ -29,13 +29,13 @@
       "dimension": "performance",
       "id": "R05",
       "passed": true,
-      "text": "allocated bytes <= 0.60x of the baseline"
+      "text": "allocated bytes <= 0.45x of the baseline"
     },
     {
       "dimension": "performance",
       "id": "R06",
       "passed": true,
-      "text": "allocated bytes <= 0.40x of the baseline"
+      "text": "allocated bytes <= 0.30x of the baseline"
     },
     {
       "dimension": "correctness",
@@ -124,18 +124,18 @@
   ],
   "max_score": 100,
   "ratios": {
-    "alloc_ratio": 0.2729,
-    "baseline_alloc_bytes": 516960240,
-    "baseline_dispatch_ns": 621852313,
-    "baseline_p99_ns": 24425309,
-    "baseline_wall_ns": 770939280,
-    "candidate_alloc_bytes": 141054000,
-    "candidate_dispatch_ns": 276367565,
-    "candidate_p99_ns": 11330428,
-    "candidate_wall_ns": 287760052,
-    "dispatch_speedup": 2.2501,
-    "p99_ratio": 0.4639,
-    "wall_ratio": 0.3733
+    "alloc_ratio": 0.2388,
+    "baseline_alloc_bytes": 1159855600,
+    "baseline_dispatch_ns": 918560098,
+    "baseline_p99_ns": 39811406,
+    "baseline_wall_ns": 1191738518,
+    "candidate_alloc_bytes": 276998304,
+    "candidate_dispatch_ns": 291633825,
+    "candidate_p99_ns": 22012985,
+    "candidate_wall_ns": 302378720,
+    "dispatch_speedup": 3.1497,
+    "p99_ratio": 0.5529,
+    "wall_ratio": 0.2537
   },
   "score": 100,
   "verdict": "PASS"

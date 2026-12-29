@@ -1,0 +1,12 @@
+--- BASE 1
+    windowbench_test.go:274: WINDOWBENCH wall_ns=700945231 dispatch_ns=573781065 alloc_bytes=516965232 p99_ns=23349800 median_ns=9004705 windows=60 events=4023607 ooo=0 digest=94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588
+--- CAND 1
+    windowbench_test.go:274: WINDOWBENCH wall_ns=182832263 dispatch_ns=140826469 alloc_bytes=158138736 p99_ns=4366711 median_ns=2263439 windows=60 events=4023607 ooo=0 digest=94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588
+--- BASE 2
+    windowbench_test.go:274: WINDOWBENCH wall_ns=600034135 dispatch_ns=484024231 alloc_bytes=516960336 p99_ns=20438482 median_ns=8006983 windows=60 events=4023607 ooo=0 digest=94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588
+--- CAND 2
+    windowbench_test.go:274: WINDOWBENCH wall_ns=172903421 dispatch_ns=131782479 alloc_bytes=158138736 p99_ns=4319708 median_ns=2076960 windows=60 events=4023607 ooo=0 digest=94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588
+--- BASE 3
+    windowbench_test.go:274: WINDOWBENCH wall_ns=519417099 dispatch_ns=416072361 alloc_bytes=516965248 p99_ns=13614855 median_ns=6721123 windows=60 events=4023607 ooo=0 digest=94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588
+--- CAND 3
+    windowbench_test.go:274: WINDOWBENCH wall_ns=166371050 dispatch_ns=127189212 alloc_bytes=158128768 p99_ns=4052595 median_ns=2001708 windows=60 events=4023607 ooo=0 digest=94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588

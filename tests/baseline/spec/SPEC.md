@@ -33,6 +33,10 @@ This task is derived from the upstream `github.com/reugn/go-streams` SlidingWind
    and compares the digest (sha256 over the emitted `[]WBEvent` stream, length-prefixed). It never uses timers.
 7. The digest of the baseline (correct) implementation is the ground truth. Any candidate that produces a different
    digest fails the Blocking Criteria regardless of speed.
+8. Event times are arbitrary `time.Time` values over the whole representable range; ordering is the `time.Time`
+   ordering. Do not assume that an event time fits into a single int64 Unix nanosecond timestamp: the digest
+   workload also covers the range around the UnixNano overflow (year 2262) and compares the window contents there
+   with the baseline.
 
 ## Window math example
 

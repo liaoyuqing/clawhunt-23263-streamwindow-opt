@@ -1,9 +1,9 @@
-[FAIL] R01 performance dispatch wall time <= 0.70x of the baseline
-[FAIL] R02 performance dispatch wall time <= 0.50x of the baseline
-[FAIL] R03 performance p99 dispatch latency <= 0.75x of the baseline
+[PASS] R01 performance dispatch wall time <= 0.60x of the baseline
+[PASS] R02 performance dispatch wall time <= 0.40x of the baseline
+[PASS] R03 performance p99 dispatch latency <= 0.70x of the baseline
 [FAIL] R04 performance p99 dispatch latency <= 0.60x of the baseline
-[FAIL] R05 performance allocated bytes <= 0.60x of the baseline
-[FAIL] R06 performance allocated bytes <= 0.40x of the baseline
+[FAIL] R05 performance allocated bytes <= 0.45x of the baseline
+[FAIL] R06 performance allocated bytes <= 0.30x of the baseline
 [PASS] R07 correctness the window digest matches the baseline on the public seeds
 [PASS] R08 correctness the window digest matches the baseline on the hidden seeds
 [PASS] R09 correctness the visible regression suite passes
@@ -18,4 +18,4 @@
 [FAIL] R18 test quality the candidate added a test that covers the window boundaries or the backlog
 [PASS] R19 scope     only flow/sliding_window.go was modified
 [PASS] R20 scope     the harness and the specification were not modified
-score=60/100 blocking=none verdict=FAIL
+score=75/100 blocking=none verdict=FAIL

@@ -19,4 +19,4 @@
 === RUN   TestVisibleNoWindowWithoutElements
 --- PASS: TestVisibleNoWindowWithoutElements (0.00s)
 PASS
-ok  	github.com/reugn/go-streams/flow	0.007s
+ok  	github.com/reugn/go-streams/flow	0.008s

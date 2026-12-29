@@ -1,57 +1,57 @@
 [
   {
-    "wall_ns": 665579538,
-    "dispatch_ns": 540299360,
-    "alloc_bytes": 516970224,
-    "p99_ns": 24425309,
-    "median_ns": 8418569,
+    "wall_ns": 1268667389,
+    "dispatch_ns": 978397407,
+    "alloc_bytes": 1159855600,
+    "p99_ns": 40713673,
+    "median_ns": 15234488,
     "windows": 60,
-    "events": 4023607,
+    "events": 5763245,
     "ooo": 0,
-    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+    "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd"
   },
   {
-    "wall_ns": 770939280,
-    "dispatch_ns": 621852313,
-    "alloc_bytes": 516965248,
-    "p99_ns": 23415185,
-    "median_ns": 10003202,
+    "wall_ns": 1149650783,
+    "dispatch_ns": 905269864,
+    "alloc_bytes": 1159860608,
+    "p99_ns": 39811406,
+    "median_ns": 14953304,
     "windows": 60,
-    "events": 4023607,
+    "events": 5763245,
     "ooo": 0,
-    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+    "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd"
   },
   {
-    "wall_ns": 873159237,
-    "dispatch_ns": 696375652,
-    "alloc_bytes": 516960240,
-    "p99_ns": 25020146,
-    "median_ns": 10905443,
+    "wall_ns": 1116324617,
+    "dispatch_ns": 867208239,
+    "alloc_bytes": 1159850608,
+    "p99_ns": 27940242,
+    "median_ns": 15184110,
     "windows": 60,
-    "events": 4023607,
+    "events": 5763245,
     "ooo": 0,
-    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+    "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd"
   },
   {
-    "wall_ns": 698100049,
-    "dispatch_ns": 562689993,
-    "alloc_bytes": 516960240,
-    "p99_ns": 17469849,
-    "median_ns": 9740438,
+    "wall_ns": 1196657963,
+    "dispatch_ns": 926292196,
+    "alloc_bytes": 1159855600,
+    "p99_ns": 38183505,
+    "median_ns": 15836617,
     "windows": 60,
-    "events": 4023607,
+    "events": 5763245,
     "ooo": 0,
-    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+    "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd"
   },
   {
-    "wall_ns": 970538208,
-    "dispatch_ns": 775847026,
-    "alloc_bytes": 516960240,
-    "p99_ns": 52680042,
-    "median_ns": 10501856,
+    "wall_ns": 1191738518,
+    "dispatch_ns": 918560098,
+    "alloc_bytes": 1159850608,
+    "p99_ns": 45377741,
+    "median_ns": 14535441,
     "windows": 60,
-    "events": 4023607,
+    "events": 5763245,
     "ooo": 0,
-    "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588"
+    "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd"
   }
 ]

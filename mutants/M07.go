@@ -1,6 +1,7 @@
 package flow
 
 import (
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -55,6 +56,8 @@ type SlidingWindow[T any] struct {
 	spare []windowItem[T]
 	// batch is the scratch buffer for the arrivals of one interval.
 	batch []windowItem[T]
+	// keys is the compact sort buffer for the arrivals of one interval.
+	keys []arrivalKey
 
 	in   chan any
 	out  chan any
@@ -284,12 +287,31 @@ func (sw *SlidingWindow[T]) absorb() {
 		return
 	}
 
+	n := len(sw.queue)
+	if cap(sw.keys) < n {
+		sw.keys = make([]arrivalKey, n)
+	}
+	keys := sw.keys[:n]
+	for i := range sw.queue {
+		t := sw.queue[i].eventTime
+		keys[i] = arrivalKey{sec: t.Unix(), nsec: int32(t.Nanosecond()), idx: int32(i)}
+	}
+	slices.SortFunc(keys, func(a, b arrivalKey) int {
+		switch {
+		case a.sec != b.sec:
+			return int(a.sec - b.sec)
+		case a.nsec != b.nsec:
+			return int(a.nsec - b.nsec)
+		case a.idx != b.idx:
+			return int(a.idx - b.idx)
+		}
+		return 0
+	})
 	batch := sw.batch[:0]
-	for _, timed := range sw.queue {
-		batch = append(batch, windowItem[T]{ns: timed.eventTime.UnixNano(), element: timed.element})
+	for _, k := range keys {
+		batch = append(batch, newWindowItem(sw.queue[k.idx]))
 	}
 	sw.queue = sw.queue[:0]
-	sort.Slice(batch, func(i, j int) bool { return batch[i].ns < batch[j].ns })
 
 	live := sw.pending[sw.head:]
 	if len(live) == 0 {
@@ -299,24 +321,32 @@ func (sw *SlidingWindow[T]) absorb() {
 		return
 	}
 
-	// merge the two ordered runs into the spare buffer
+	// Everything in the backlog that is older than the oldest arrival keeps
+	// its place; only the suffix that can interleave with the arrivals has to
+	// be merged.
+	k := insertIndex(live, batch[0])
+	if k == len(live) {
+		sw.pending = append(sw.pending, batch...)
+		sw.batch = batch[:0]
+		return
+	}
+	tail := live[k:]
 	merged := sw.spare[:0]
 	i, j := 0, 0
-	for i < len(live) && j < len(batch) {
-		if live[i].ns <= batch[j].ns {
-			merged = append(merged, live[i])
-			i++
-		} else {
+	for i < len(tail) && j < len(batch) {
+		if batch[j].before(tail[i]) {
 			merged = append(merged, batch[j])
 			j++
+		} else {
+			merged = append(merged, tail[i])
+			i++
 		}
 	}
-	merged = append(merged, live[i:]...)
+	merged = append(merged, tail[i:]...)
 	merged = append(merged, batch[j:]...)
 
-	sw.spare = sw.pending[:0]
-	sw.pending = merged
-	sw.head = 0
+	sw.pending = append(sw.pending[:sw.head+k], merged...)
+	sw.spare = merged[:0]
 	sw.batch = batch[:0]
 }
 
@@ -334,14 +364,15 @@ func (sw *SlidingWindow[T]) extractWindowElements() []T {
 
 	// the pending backlog is ordered by event time, so the window bounds are
 	// located with a binary search instead of a full scan
-	hi := sw.searchFirst(upperBoundary)
+	hi := sw.firstAfter(upperBoundary)
+	lo := sw.firstAfter(sw.lowerBoundary)
+
 	elements := make([]T, hi)
 	for i := 0; i < hi; i++ {
 		elements[i] = sw.pending[sw.head+hi-1-i].element
 	}
 
 	// drop the elements that fell out of the window range
-	lo := sw.searchFirst(sw.lowerBoundary)
 	sw.head += lo
 	if sw.head > 0 && sw.head*2 >= len(sw.pending) {
 		sw.pending = append(sw.pending[:0], sw.pending[sw.head:]...)
@@ -351,23 +382,62 @@ func (sw *SlidingWindow[T]) extractWindowElements() []T {
 	return elements
 }
 
-// searchFirst returns the offset, relative to the head of the pending
-// backlog, of the first element whose event time is after the given boundary.
-func (sw *SlidingWindow[T]) searchFirst(boundary time.Time) int {
-	bound := boundary.UnixNano()
-	items := sw.pending
-	head := sw.head
-	return sort.Search(len(items)-head, func(i int) bool {
-		return items[head+i].ns > bound
+// firstAfter returns the offset, relative to the head of the pending backlog,
+// of the first element whose event time is after the given boundary.
+func (sw *SlidingWindow[T]) firstAfter(boundary time.Time) int {
+	items := sw.pending[sw.head:]
+	return sort.Search(len(items), func(i int) bool {
+		return items[i].afterTime(boundary)
 	})
 }
 
-// windowItem is a window element together with its event time in
-// nanoseconds, so that the ordering comparisons and the binary searches are
-// plain integer operations.
+// windowItem is a window element together with its event time split into Unix
+// seconds and nanoseconds. Both parts are defined over the whole time.Time
+// range, so the ordering stays correct even where a single int64 nanosecond
+// timestamp would overflow.
 type windowItem[T any] struct {
-	ns     int64
+	sec     int64
+	nsec    int32
 	element T
+}
+
+// before reports whether the event time of a is before the event time of b.
+func (a windowItem[T]) before(b windowItem[T]) bool {
+	if a.sec != b.sec {
+		return a.sec < b.sec
+	}
+	return a.nsec < b.nsec
+}
+
+// afterTime reports whether the event time of the item is after t.
+func (a windowItem[T]) afterTime(t time.Time) bool {
+	sec := t.Unix()
+	if a.sec != sec {
+		return a.sec > sec
+	}
+	return a.nsec > int32(t.Nanosecond())
+}
+
+// newWindowItem converts a timed element into a window item.
+func newWindowItem[T any](timed timedElement[T]) windowItem[T] {
+	t := timed.eventTime
+	return windowItem[T]{sec: t.Unix(), nsec: int32(t.Nanosecond()), element: timed.element}
+}
+
+// arrivalKey is the compact sort key of one arrival: its event time split
+// into Unix seconds and nanoseconds plus its index in the arrival queue.
+type arrivalKey struct {
+	sec  int64
+	nsec int32
+	idx  int32
+}
+
+// insertIndex returns the first index of the ordered items whose event time is
+// not older than the event time of the item.
+func insertIndex[T any](items []windowItem[T], item windowItem[T]) int {
+	return sort.Search(len(items), func(i int) bool {
+		return !items[i].before(item)
+	})
 }
 
 // calculateWindowStart calculates the start time of the sliding window to

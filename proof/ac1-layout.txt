@@ -40,7 +40,8 @@ mutants/
   run_mutants.py                runs every mutant against the hidden verifier
 
 attempts/
-  trial-1/                      the independent model attempt, its workspace and its evidence
+  trial-1/                      the first independent model attempt (pre-hardening workload), workspace and evidence
+  trial-2/                      the second independent model attempt on the hardened task, workspace and evidence
 
 proof/
   reference/                    the verifier output of the reference solution (verifier.json, rubric.json, raw logs)

@@ -43,14 +43,14 @@ const (
 	WBN          = 600000
 	WBSeed       = 14263
 	WBPerTick    = WBN / 60
-	// WBLatePct is the share of arrivals that carry the event time of the
-	// previous tick.
-	WBLatePct = 12
+	// WBLatePct is the share of arrivals that carry the event time of one of
+	// the previous two ticks.
+	WBLatePct = 20
 	// WBSkew is the ratio between the producer clock and the window trigger.
 	// A producer that runs ahead of the trigger keeps a growing backlog inside
 	// the window, which is the situation the upstream implementation handles
 	// worst.
-	WBSkew = 5.0 / 4.0
+	WBSkew = 2.0
 )
 
 // WBGenerate builds the fixed benchmark workload: 60 ticks of WBPerTick
@@ -69,7 +69,11 @@ func WBGenerate(n int, seed int64) []WBEvent {
 		for i := range batch {
 			ts := base + int64(i)*step
 			if m > 0 && r.Intn(100) < WBLatePct {
-				ts = base - int64(WBSlide) + int64(i)*step
+				back := 1
+				if m > 1 && r.Intn(2) == 0 {
+					back = 2
+				}
+				ts = base - int64(back)*int64(WBSlide) + int64(i)*step
 			}
 			batch[i] = WBEvent{
 				TS:  ts,
@@ -129,15 +133,35 @@ func mixEvent(e WBEvent) uint64 {
 
 // WBRunWith drives the window over evs for the given configuration.
 func WBRunWith(evs []WBEvent, windowSize, slide, span time.Duration) WBStats {
+	if len(evs) == 0 {
+		return WBStats{}
+	}
+	st := wbDrive(evs, windowSize, slide, WBPerTick,
+		func(e WBEvent) time.Time { return time.Unix(0, e.TS) },
+		time.Unix(0, evs[0].TS))
+	return st
+}
+
+// wbDrive drives an already constructed workload through the window. The
+// event time of every event and the lower boundary of the first window are
+// supplied by the caller, so the same driver also covers clock ranges in
+// which a Unix nanosecond timestamp does not fit into an int64.
+func wbDrive(
+	evs []WBEvent,
+	windowSize, slide time.Duration,
+	perTick int,
+	extract func(WBEvent) time.Time,
+	start time.Time,
+) WBStats {
 	sw := NewSlidingWindowWithOpts[WBEvent](windowSize, slide, SlidingWindowOpts[WBEvent]{
-		EventTimeExtractor: func(e WBEvent) time.Time { return time.Unix(0, e.TS) },
+		EventTimeExtractor: extract,
 		EmitPartialWindow:  true,
 	})
 	if len(evs) == 0 {
 		return WBStats{}
 	}
-	buckets := wbTickBuckets(evs, WBPerTick)
-	sw.lowerBoundary, _ = sw.calculateWindowStart(time.Unix(0, evs[0].TS))
+	buckets := wbTickBuckets(evs, perTick)
+	sw.lowerBoundary = start
 
 	var mu sync.Mutex
 	collected := make([][]WBEvent, 0, len(buckets))
@@ -161,10 +185,11 @@ func WBRunWith(evs []WBEvent, windowSize, slide, span time.Duration) WBStats {
 		for _, e := range buckets[i] {
 			// the upstream operator discards events that are older than the
 			// current lower boundary, the harness applies the same rule
-			if time.Unix(0, e.TS).Before(sw.lowerBoundary) {
+			et := extract(e)
+			if et.Before(sw.lowerBoundary) {
 				continue
 			}
-			sw.queue = append(sw.queue, timedElement[WBEvent]{element: e, eventTime: time.Unix(0, e.TS)})
+			sw.queue = append(sw.queue, timedElement[WBEvent]{element: e, eventTime: et})
 		}
 		d0 := time.Now()
 		sw.dispatchWindow()
@@ -234,8 +259,23 @@ func WBRun(evs []WBEvent) WBStats {
 	return WBRunWith(evs, WBWindowSize, WBSlide, WBSpan)
 }
 
+// wbRunWrap drives the window across the point where a Unix nanosecond
+// timestamp overflows an int64 (2262-04-11T23:47:16Z). The event times are
+// ordinary time.Time values; an implementation that orders elements by a
+// wrapped int64 nanosecond key instead of the time.Time ordering gets the
+// window contents wrong here.
+func wbRunWrap(seed int64) WBStats {
+	const wrapN = 60000
+	base := time.Date(2262, 4, 11, 23, 42, 0, 0, time.UTC)
+	evs := WBGenerate(wrapN, seed)
+	return wbDrive(evs, WBWindowSize, WBSlide, wrapN/60,
+		func(e WBEvent) time.Time { return base.Add(time.Duration(e.TS)) },
+		base)
+}
+
 // TestWindowDigest runs the window over several workloads and prints one digest
-// line per seed. The verifier uses it to compare a candidate against the
+// line per seed. The digest of one seed covers the benchmark workload and the
+// wrap workload. The verifier uses it to compare a candidate against the
 // pristine baseline, including seeds that are not part of the public
 // benchmark.
 func TestWindowDigest(t *testing.T) {
@@ -254,8 +294,12 @@ func TestWindowDigest(t *testing.T) {
 		}
 		evs := WBGenerate(WBN, int64(seed))
 		st := WBRun(evs)
+		wr := wbRunWrap(int64(seed))
+		sum := sha256.New()
+		sum.Write([]byte(st.Digest + ":" + wr.Digest))
+		digest := hex.EncodeToString(sum.Sum(nil))
 		t.Logf("DIGEST seed=%d windows=%d events=%d ooo=%d digest=%s",
-			seed, st.Windows, st.Events, st.OutOfOrder, st.Digest)
+			seed, st.Windows+wr.Windows, st.Events+wr.Events, st.OutOfOrder+wr.OutOfOrder, digest)
 	}
 }
 

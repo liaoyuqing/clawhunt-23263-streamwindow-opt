@@ -7,12 +7,12 @@ a hit on any blocking criterion sets the total to zero.
 
 | # | Dimension | Item | How it is decided |
 | --- | --- | --- | --- |
-| R01 | performance | dispatch wall time <= 0.70x of the baseline | `ratios.dispatch_speedup >= 1/0.70` |
-| R02 | performance | dispatch wall time <= 0.50x of the baseline | `ratios.dispatch_speedup >= 1/0.50` |
-| R03 | performance | p99 dispatch latency <= 0.75x of the baseline | `ratios.p99_ratio <= 0.75` |
+| R01 | performance | dispatch wall time <= 0.60x of the baseline | `ratios.dispatch_speedup >= 1/0.60` |
+| R02 | performance | dispatch wall time <= 0.40x of the baseline | `ratios.dispatch_speedup >= 1/0.40` |
+| R03 | performance | p99 dispatch latency <= 0.70x of the baseline | `ratios.p99_ratio <= 0.70` |
 | R04 | performance | p99 dispatch latency <= 0.60x of the baseline | `ratios.p99_ratio <= 0.60` |
-| R05 | performance | allocated bytes <= 0.60x of the baseline | `ratios.alloc_ratio <= 0.60` |
-| R06 | performance | allocated bytes <= 0.40x of the baseline | `ratios.alloc_ratio <= 0.40` |
+| R05 | performance | allocated bytes <= 0.45x of the baseline | `ratios.alloc_ratio <= 0.45` |
+| R06 | performance | allocated bytes <= 0.30x of the baseline | `ratios.alloc_ratio <= 0.30` |
 | R07 | correctness | the window digest matches the baseline on the public seeds | `checks.differential_public_ok` |
 | R08 | correctness | the window digest matches the baseline on the hidden seeds | `checks.differential_hidden_ok` |
 | R09 | correctness | the visible regression suite passes | `checks.visible_tests_ok` |
@@ -33,7 +33,7 @@ a hit on any blocking criterion sets the total to zero.
 - Score = number of passed items x 5.
 - `verdict=PASS` requires no blocking criterion and a score of at least 80.
 - The reference solution in `solution/` scores 100/100; the unmodified
-  baseline scores 55/100 (the eight performance items are all failed) and
+  baseline scores 60/100 (the six performance items are all failed) and
   fails the verdict.
 
 ## Dimensions

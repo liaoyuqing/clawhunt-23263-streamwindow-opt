@@ -5,7 +5,7 @@
   },
   {
     "id": "M02",
-    "desc": "off-by-one in the merge, the last arrival of every tick is lost"
+    "desc": "off-by-one in the arrival batch, the last arrival of every tick is lost"
   },
   {
     "id": "M03",
@@ -13,7 +13,7 @@
   },
   {
     "id": "M04",
-    "desc": "does not merge the late arrivals into the backlog, they are silently dropped"
+    "desc": "does not merge the arrivals into the backlog, the arrivals of a tick are lost"
   },
   {
     "id": "M05",
@@ -37,7 +37,7 @@
   },
   {
     "id": "M10",
-    "desc": "allocates a new window slice for every dispatch and never releases the backlog"
+    "desc": "allocates a new merged buffer and an oversized window slice for every dispatch"
   },
   {
     "id": "M11",

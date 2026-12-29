@@ -1,0 +1,261 @@
+--- /opt/window-baseline/flow/sliding_window.go	2026-12-29 17:14:11.000000000 +0000
++++ /workspace/flow/sliding_window.go	2026-12-29 18:40:16.334438600 +0000
+@@ -1,7 +1,7 @@
+ package flow
+ 
+ import (
+-	"sort"
++	"slices"
+ 	"sync"
+ 	"time"
+ 
+@@ -37,6 +37,13 @@
+ 	eventTime time.Time
+ }
+ 
++// sortItem pairs an event-time key with the index of the element it orders,
++// so the arrival batch is sorted with plain 64-bit comparisons.
++type sortItem struct {
++	key int64
++	idx int32
++}
++
+ // SlidingWindow assigns elements to windows of fixed length configured by the window
+ // size parameter.
+ // An additional window slide parameter controls how frequently a sliding window is started.
+@@ -51,6 +58,21 @@
+ 	lowerBoundary time.Time
+ 	queue         []timedElement[T]
+ 
++	// head is the index of the first live element in queue. Elements before
++	// it have been dropped by a dispatch; the space is reclaimed by
++	// compacting the slice once the dead prefix grows large enough.
++	head int
++	// sortedEnd is the index one past the last element of queue that is in
++	// non-decreasing event-time order. queue[head:sortedEnd] is the sorted
++	// backlog kept across dispatches; queue[sortedEnd:] holds arrivals that
++	// still have to be ordered.
++	sortedEnd int
++	// scratch is a reusable scratch buffer for the merge and the reorder step
++	// so they do not allocate on every tick.
++	scratch []timedElement[T]
++	// sortBuf is a reusable key/index buffer for ordering an arrival batch.
++	sortBuf []sortItem
++
+ 	in   chan any
+ 	out  chan any
+ 	done chan struct{}
+@@ -254,10 +276,7 @@
+ 	sw.mu.Lock()
+ 	defer sw.mu.Unlock()
+ 
+-	// sort elements in the queue by their time
+-	sort.Slice(sw.queue, func(i, j int) bool {
+-		return sw.queue[i].eventTime.Before(sw.queue[j].eventTime)
+-	})
++	sw.sortQueue()
+ 
+ 	// extract current window elements
+ 	windowElements := sw.extractWindowElements()
+@@ -268,6 +287,151 @@
+ 	}
+ }
+ 
++// sortQueue restores the event-time order of the live part of the queue.
++// The range queue[head:sortedEnd] is already ordered by a previous dispatch;
++// only the elements appended since then are sorted, and only the (short)
++// region of the ordered backlog they overlap with is merged.
++func (sw *SlidingWindow[T]) sortQueue() {
++	n := len(sw.queue)
++	if sw.sortedEnd > n {
++		sw.sortedEnd = n
++	}
++	if sw.sortedEnd < sw.head {
++		sw.sortedEnd = sw.head
++	}
++	if sw.sortedEnd == n {
++		return
++	}
++	prefixEnd := sw.sortedEnd
++	suffix := sw.queue[prefixEnd:n]
++	sw.sortElements(suffix)
++	if prefixEnd == sw.head {
++		sw.sortedEnd = n
++		return
++	}
++	// Elements of the ordered backlog that are not older than the oldest new
++	// element have to be merged with the suffix; everything before that point
++	// stays in place.
++	minTime := suffix[0].eventTime
++	lo, hi := sw.head, prefixEnd
++	for lo < hi {
++		mid := int(uint(lo+hi) >> 1)
++		if sw.queue[mid].eventTime.Before(minTime) {
++			lo = mid + 1
++		} else {
++			hi = mid
++		}
++	}
++	k := lo
++	if k == prefixEnd {
++		// No backlog element is old enough to interleave with the arrivals.
++		sw.sortedEnd = n
++		return
++	}
++	merged := sw.scratchBuffer(n - k)
++	sw.mergeRuns(sw.queue[k:prefixEnd], suffix, merged)
++	copy(sw.queue[k:n], merged)
++	sw.sortedEnd = n
++}
++
++// sortElements orders an arrival batch by event time, keeping the batch order
++// for equal timestamps. Event times that fit into a Unix nanosecond timestamp
++// are compared as int64 keys (with a reusable key/index buffer, so the sort
++// swaps 16-byte items instead of whole elements); anything else falls back to
++// time.Time comparison.
++func (sw *SlidingWindow[T]) sortElements(suffix []timedElement[T]) {
++	m := len(suffix)
++	if m < 2 {
++		return
++	}
++	if cap(sw.sortBuf) < m {
++		sw.sortBuf = make([]sortItem, m)
++	}
++	items := sw.sortBuf[:m]
++	ok := true
++	for i := range suffix {
++		t := suffix[i].eventTime
++		if y := t.Year(); y < 1678 || y > 2261 {
++			ok = false
++			break
++		}
++		items[i] = sortItem{key: t.UnixNano(), idx: int32(i)}
++	}
++	if !ok {
++		slices.SortFunc(suffix, func(a, b timedElement[T]) int {
++			return a.eventTime.Compare(b.eventTime)
++		})
++		return
++	}
++	slices.SortFunc(items, func(a, b sortItem) int {
++		switch {
++		case a.key < b.key:
++			return -1
++		case a.key > b.key:
++			return 1
++		case a.idx < b.idx:
++			return -1
++		case a.idx > b.idx:
++			return 1
++		}
++		return 0
++	})
++	if cap(sw.scratch) < m {
++		sw.scratch = make([]timedElement[T], m)
++	}
++	buf := sw.scratch[:m]
++	for i := range items {
++		buf[i] = suffix[items[i].idx]
++	}
++	copy(suffix, buf)
++}
++
++// mergeRuns merges the two ordered runs a and b into dst (len(dst) ==
++// len(a)+len(b)); ties keep the element of a first.
++func (sw *SlidingWindow[T]) mergeRuns(a, b, dst []timedElement[T]) {
++	i, j, k := 0, 0, 0
++	for i < len(a) && j < len(b) {
++		if b[j].eventTime.Before(a[i].eventTime) {
++			dst[k] = b[j]
++			j++
++		} else {
++			dst[k] = a[i]
++			i++
++		}
++		k++
++	}
++	if i < len(a) {
++		copy(dst[k:], a[i:])
++	} else if j < len(b) {
++		copy(dst[k:], b[j:])
++	}
++}
++
++// scratchBuffer returns a buffer of length n for the merge, growing and
++// reusing sw.scratch when possible.
++func (sw *SlidingWindow[T]) scratchBuffer(n int) []timedElement[T] {
++	if cap(sw.scratch) < n {
++		sw.scratch = make([]timedElement[T], n)
++	}
++	return sw.scratch[:n]
++}
++
++// upperBoundFrom returns the index of the first element at or after start
++// whose event time is after boundary, or len(queue) if there is none. The
++// range queue[start:] must be ordered by event time.
++func (sw *SlidingWindow[T]) upperBoundFrom(start int, boundary time.Time) int {
++	lo, hi := start, len(sw.queue)
++	for lo < hi {
++		mid := int(uint(lo+hi) >> 1)
++		if sw.queue[mid].eventTime.After(boundary) {
++			hi = mid
++		} else {
++			lo = mid + 1
++		}
++	}
++	return lo
++}
++
+ // extractWindowElements extracts and returns elements from the sliding window that
+ // fall within the current window. Elements newer than tick will not be included.
+ // The sliding window queue is updated to remove previous interval elements.
+@@ -280,25 +444,33 @@
+ 	// define the start of the next window.
+ 	sw.lowerBoundary = sw.lowerBoundary.Add(sw.slidingInterval)
+ 
+-	elements := make([]T, 0, len(sw.queue))
+-	var remainingElements []timedElement[T]
+-queueLoop:
+-	for i, element := range sw.queue {
+-		if remainingElements == nil && element.eventTime.After(sw.lowerBoundary) {
+-			// copy remaining elements
+-			remainingElements = make([]timedElement[T], len(sw.queue)-i)
+-			_ = copy(remainingElements, sw.queue[i:])
+-		}
+-		switch {
+-		case !element.eventTime.After(upperBoundary):
+-			elements = append(elements, element.element)
+-		default:
+-			break queueLoop // we can break since the queue is ordered
++	n := len(sw.queue)
++	// The live queue is ordered by event time, so the emitted elements form a
++	// prefix and the elements that stay form a suffix; both ends are found by
++	// binary search instead of scanning the whole queue.
++	emitEnd := sw.upperBoundFrom(sw.head, upperBoundary)
++	keepStart := sw.upperBoundFrom(sw.head, sw.lowerBoundary)
++
++	emitCount := emitEnd - sw.head
++	var elements []T
++	if emitCount > 0 {
++		elements = make([]T, emitCount)
++		q := sw.queue[sw.head:emitEnd]
++		for i := range q {
++			elements[i] = q[i].element
+ 		}
+ 	}
+ 
+-	// move the window
+-	sw.queue = remainingElements
++	// Drop the elements at or before the new lower boundary by moving the
++	// start of the live range; the dead prefix is reclaimed only when it has
++	// grown large, so a tick does not copy the whole backlog.
++	sw.head = keepStart
++	if sw.head > 0 && sw.head*2 > n {
++		copy(sw.queue, sw.queue[sw.head:n])
++		sw.queue = sw.queue[:n-sw.head]
++		sw.sortedEnd -= sw.head
++		sw.head = 0
++	}
+ 
+ 	return elements
+ }

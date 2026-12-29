@@ -1,27 +1,27 @@
 {
   "bench_baseline": [
     {
-      "alloc_bytes": 516970224,
-      "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588",
-      "dispatch_ns": 645202935,
-      "events": 4023607,
-      "median_ns": 8072921,
+      "alloc_bytes": 1159850800,
+      "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd",
+      "dispatch_ns": 849735693,
+      "events": 5763245,
+      "median_ns": 13744602,
       "ooo": 0,
-      "p99_ns": 47170116,
-      "wall_ns": 786904067,
+      "p99_ns": 28379968,
+      "wall_ns": 1092421944,
       "windows": 60
     }
   ],
   "bench_candidate": [
     {
-      "alloc_bytes": 141054096,
-      "digest": "f8f43d50a8d74355c6a0daa14b595200b0561c6a529a6183fd8090c3894c55ad",
-      "dispatch_ns": 228574205,
-      "events": 4023547,
-      "median_ns": 3572011,
+      "alloc_bytes": 276998304,
+      "digest": "5671867c7001a16f2ed6b249f20488d2003a1cc4c29d25a1b4148d4518287e75",
+      "dispatch_ns": 277430457,
+      "events": 5763185,
+      "median_ns": 3661052,
       "ooo": 0,
-      "p99_ns": 8310821,
-      "wall_ns": 239804845,
+      "p99_ns": 24328310,
+      "wall_ns": 287577869,
       "windows": 60
     }
   ],
@@ -51,16 +51,16 @@
   "visible_tests_ok": false
 }
 {
-  "alloc_ratio": 0.2728,
-  "baseline_alloc_bytes": 516970224,
-  "baseline_dispatch_ns": 645202935,
-  "baseline_p99_ns": 47170116,
-  "baseline_wall_ns": 786904067,
-  "candidate_alloc_bytes": 141054096,
-  "candidate_dispatch_ns": 228574205,
-  "candidate_p99_ns": 8310821,
-  "candidate_wall_ns": 239804845,
-  "dispatch_speedup": 2.8227,
-  "p99_ratio": 0.1762,
-  "wall_ratio": 0.3047
+  "alloc_ratio": 0.2388,
+  "baseline_alloc_bytes": 1159850800,
+  "baseline_dispatch_ns": 849735693,
+  "baseline_p99_ns": 28379968,
+  "baseline_wall_ns": 1092421944,
+  "candidate_alloc_bytes": 276998304,
+  "candidate_dispatch_ns": 277430457,
+  "candidate_p99_ns": 24328310,
+  "candidate_wall_ns": 287577869,
+  "dispatch_speedup": 3.0629,
+  "p99_ratio": 0.8572,
+  "wall_ratio": 0.2632
 }

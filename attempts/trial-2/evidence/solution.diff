@@ -1,0 +1,589 @@
+diff --git a/workspace/flow/sliding_window.go b/workspace/flow/sliding_window.go
+index f327365..05edcf6 100644
+--- a/workspace/flow/sliding_window.go
++++ b/workspace/flow/sliding_window.go
+@@ -51,6 +51,21 @@ type SlidingWindow[T any] struct {
+ 	lowerBoundary time.Time
+ 	queue         []timedElement[T]
+ 
++	// sortedLen is the length of the sorted prefix of queue. The stream path
++	// only ever appends new elements to the tail, so a dispatch only has to
++	// sort the newly arrived tail and merge it with the already sorted prefix.
++	sortedLen int
++	// scratch is a reusable buffer for ordering the arrivals and merging them
++	// with the sorted prefix. Keeping it separate from queue lets queue retain
++	// its capacity across dispatches.
++	scratch []timedElement[T]
++	// order and the key buffers are reusable scratch space for the stable
++	// ordering of arrivals (index-based comparison or radix sort).
++	order    []int
++	orderTmp []int
++	keys     []uint64
++	keysTmp  []uint64
++
+ 	in   chan any
+ 	out  chan any
+ 	done chan struct{}
+@@ -254,10 +269,9 @@ func (sw *SlidingWindow[T]) dispatchWindow() {
+ 	sw.mu.Lock()
+ 	defer sw.mu.Unlock()
+ 
+-	// sort elements in the queue by their time
+-	sort.Slice(sw.queue, func(i, j int) bool {
+-		return sw.queue[i].eventTime.Before(sw.queue[j].eventTime)
+-	})
++	// keep the queue ordered: only the newly appended tail is unsorted, so
++	// sort that tail and merge it with the already sorted prefix
++	sw.sortQueue()
+ 
+ 	// extract current window elements
+ 	windowElements := sw.extractWindowElements()
+@@ -268,10 +282,260 @@ func (sw *SlidingWindow[T]) dispatchWindow() {
+ 	}
+ }
+ 
++// arrivalOrder sorts a slice of elements by event time while preserving the
++// arrival order of elements that share an event time. It sorts an index
++// permutation: sort.Sort's pattern-defeating quicksort is much faster than
++// sort.Stable's merge sort, and comparing the original indices breaks ties.
++type arrivalOrder[T any] struct {
++	items []timedElement[T]
++	order []int
++}
++
++func (o arrivalOrder[T]) Len() int { return len(o.order) }
++
++func (o arrivalOrder[T]) Less(i, j int) bool {
++	left := o.order[i]
++	right := o.order[j]
++	if c := o.items[left].eventTime.Compare(o.items[right].eventTime); c != 0 {
++		return c < 0
++	}
++	return left < right
++}
++
++func (o arrivalOrder[T]) Swap(i, j int) {
++	o.order[i], o.order[j] = o.order[j], o.order[i]
++}
++
++// sortArrivals stably orders the elements in arrivals by event time. The
++// sorted result is written back into arrivals.
++func (sw *SlidingWindow[T]) sortArrivals(arrivals []timedElement[T]) {
++	m := len(arrivals)
++	if m < 2 {
++		return
++	}
++	if sw.sortArrivalsRadix(arrivals) {
++		return
++	}
++	// Times with a monotonic clock reading, or a range too wide to encode
++	// relative to the first element, are ordered with time.Time's own
++	// comparison.
++	sw.sortArrivalsCompare(arrivals)
++}
++
++func (sw *SlidingWindow[T]) sortArrivalsCompare(arrivals []timedElement[T]) {
++	m := len(arrivals)
++	if cap(sw.order) < m {
++		size := m
++		if doubled := cap(sw.order) * 2; doubled > size {
++			size = doubled
++		}
++		sw.order = make([]int, m, size)
++	}
++	order := sw.order[:m]
++	for i := range order {
++		order[i] = i
++	}
++	sort.Sort(arrivalOrder[T]{items: arrivals, order: order})
++
++	// Permute through the reusable scratch buffer.
++	if cap(sw.scratch) < m {
++		size := m
++		if doubled := cap(sw.scratch) * 2; doubled > size {
++			size = doubled
++		}
++		sw.scratch = make([]timedElement[T], m, size)
++	}
++	tmp := sw.scratch[:m]
++	for i, pos := range order {
++		tmp[i] = arrivals[pos]
++	}
++	copy(arrivals, tmp)
++}
++
++const (
++	radixBits = 10
++	radixSize = 1 << radixBits
++	radixMask = radixSize - 1
++)
++
++// sortArrivalsRadix stably orders arrivals by event time using a least
++// significant digit radix sort on (seconds since epoch, nanoseconds), encoded
++// relative to the smallest second in the batch. It reports false when the
++// batch cannot be represented that way (monotonic clock readings or a range
++// wider than a uint64 number of nanoseconds), in which case the caller falls
++// back to the comparison sort.
++func (sw *SlidingWindow[T]) sortArrivalsRadix(arrivals []timedElement[T]) bool {
++	m := len(arrivals)
++	minSec := arrivals[0].eventTime.Unix()
++	maxSec := minSec
++	for i := 0; i < m; i++ {
++		t := arrivals[i].eventTime
++		// Round(0) strips a monotonic clock reading; if it differs, the
++		// ordering has to go through time.Time's comparison.
++		if t.Round(0) != t {
++			return false
++		}
++		sec := t.Unix()
++		if sec < minSec {
++			minSec = sec
++		}
++		if sec > maxSec {
++			maxSec = sec
++		}
++	}
++	deltaSec := uint64(maxSec - minSec)
++	// key = deltaSec*1e9 + nanosecond must not overflow uint64.
++	if deltaSec > (^uint64(0)-999_999_999)/1_000_000_000 {
++		return false
++	}
++
++	if cap(sw.keys) < m {
++		sw.keys = make([]uint64, m)
++	}
++	if cap(sw.keysTmp) < m {
++		sw.keysTmp = make([]uint64, m)
++	}
++	if cap(sw.order) < m {
++		sw.order = make([]int, m)
++	}
++	if cap(sw.orderTmp) < m {
++		sw.orderTmp = make([]int, m)
++	}
++	srcKeys, dstKeys := sw.keys[:m], sw.keysTmp[:m]
++	srcIdx, dstIdx := sw.order[:m], sw.orderTmp[:m]
++
++	maxKey := uint64(0)
++	for i := 0; i < m; i++ {
++		t := arrivals[i].eventTime
++		key := uint64(t.Unix()-minSec)*1_000_000_000 + uint64(t.Nanosecond())
++		srcKeys[i] = key
++		srcIdx[i] = i
++		if key > maxKey {
++			maxKey = key
++		}
++	}
++
++	passes := 0
++	for shift := uint(0); shift < 64 && (maxKey>>shift) != 0; shift += radixBits {
++		var counts [radixSize]int
++		for i := 0; i < m; i++ {
++			counts[(srcKeys[i]>>shift)&radixMask]++
++		}
++		sum := 0
++		for d := 0; d < radixSize; d++ {
++			c := counts[d]
++			counts[d] = sum
++			sum += c
++		}
++		for i := 0; i < m; i++ {
++			digit := (srcKeys[i] >> shift) & radixMask
++			pos := counts[digit]
++			dstKeys[pos] = srcKeys[i]
++			dstIdx[pos] = srcIdx[i]
++			counts[digit] = pos + 1
++		}
++		srcKeys, dstKeys = dstKeys, srcKeys
++		srcIdx, dstIdx = dstIdx, srcIdx
++		passes++
++	}
++	if passes == 0 {
++		// All event times are equal; the arrival order is already the
++		// required stable order.
++		return true
++	}
++
++	if cap(sw.scratch) < m {
++		sw.scratch = make([]timedElement[T], m)
++	}
++	tmp := sw.scratch[:m]
++	for i, pos := range srcIdx {
++		tmp[i] = arrivals[pos]
++	}
++	copy(arrivals, tmp)
++	return true
++}
++
++// sortQueue restores the event-time ordering of the queue. Elements are only
++// ever appended by producers, so the head of the queue is already sorted and
++// only queue[sortedLen:] has to be sorted (stably, to preserve the queue order
++// of elements that share an event time). The sorted tail usually starts after
++// most of the sorted prefix, so only the two runs' overlapping middle section
++// is merged; the non-overlapping head and tail stay in place.
++func (sw *SlidingWindow[T]) sortQueue() {
++	n := len(sw.queue)
++	s := sw.sortedLen
++	if s < 0 || s > n {
++		s = 0
++	}
++	if s == n {
++		return
++	}
++
++	if s == 0 {
++		// nothing is known to be sorted; order the whole queue
++		sw.sortArrivals(sw.queue)
++		sw.sortedLen = n
++		return
++	}
++
++	// order only the newly arrived tail
++	sw.sortArrivals(sw.queue[s:n])
++
++	prefixLast := sw.queue[s-1].eventTime
++	tailFirst := sw.queue[s].eventTime
++
++	// queue[:a] is at or before the first arrival and stays in place.
++	a := sort.Search(s, func(i int) bool {
++		return sw.queue[i].eventTime.After(tailFirst)
++	})
++	// queue[s+b:] is not before the last prefix element and stays in place.
++	b := sort.Search(n-s, func(j int) bool {
++		return !sw.queue[s+j].eventTime.Before(prefixLast)
++	})
++	middle := (s - a) + b
++	if middle == 0 {
++		// the two ordered runs are already disjoint and consecutive
++		sw.sortedLen = n
++		return
++	}
++
++	// Merge only the overlapping middle section into the reusable scratch
++	// buffer. Its length equals the span queue[a:s+b], so after copying it
++	// back the untouched tail at queue[s+b:] has not moved.
++	if cap(sw.scratch) < middle {
++		size := middle
++		if doubled := cap(sw.scratch) * 2; doubled > size {
++			size = doubled
++		}
++		sw.scratch = make([]timedElement[T], middle, size)
++	}
++	dst := sw.scratch[:middle]
++	left := sw.queue[a:s]
++	right := sw.queue[s : s+b]
++	i, j, k := 0, 0, 0
++	for i < len(left) && j < len(right) {
++		if right[j].eventTime.Before(left[i].eventTime) {
++			dst[k] = right[j]
++			j++
++		} else {
++			// ties keep the earlier (left) element first: stable order
++			dst[k] = left[i]
++			i++
++		}
++		k++
++	}
++	k += copy(dst[k:], left[i:])
++	copy(dst[k:], right[j:])
++	copy(sw.queue[a:a+middle], dst)
++	sw.sortedLen = n
++}
++
+ // extractWindowElements extracts and returns elements from the sliding window that
+ // fall within the current window. Elements newer than tick will not be included.
+ // The sliding window queue is updated to remove previous interval elements.
+ func (sw *SlidingWindow[T]) extractWindowElements() []T {
++	n := len(sw.queue)
++
+ 	// Calculate the upper boundary of the current sliding window.
+ 	// Elements with the event time less than or equal to this boundary will be
+ 	// included.
+@@ -280,25 +544,33 @@ func (sw *SlidingWindow[T]) extractWindowElements() []T {
+ 	// define the start of the next window.
+ 	sw.lowerBoundary = sw.lowerBoundary.Add(sw.slidingInterval)
+ 
+-	elements := make([]T, 0, len(sw.queue))
+-	var remainingElements []timedElement[T]
+-queueLoop:
+-	for i, element := range sw.queue {
+-		if remainingElements == nil && element.eventTime.After(sw.lowerBoundary) {
+-			// copy remaining elements
+-			remainingElements = make([]timedElement[T], len(sw.queue)-i)
+-			_ = copy(remainingElements, sw.queue[i:])
+-		}
+-		switch {
+-		case !element.eventTime.After(upperBoundary):
+-			elements = append(elements, element.element)
+-		default:
+-			break queueLoop // we can break since the queue is ordered
++	// The queue is ordered by event time, so the window contents are a prefix
++	// and the surviving elements are a suffix. Locate both boundaries with a
++	// binary search instead of scanning (and copying) the whole queue.
++	windowEnd := sort.Search(n, func(i int) bool {
++		return sw.queue[i].eventTime.After(upperBoundary)
++	})
++	keepStart := sort.Search(n, func(i int) bool {
++		return sw.queue[i].eventTime.After(sw.lowerBoundary)
++	})
++
++	var elements []T
++	if windowEnd > 0 {
++		// allocate exactly the emitted window, not the size of the backlog
++		elements = make([]T, windowEnd)
++		for i := 0; i < windowEnd; i++ {
++			elements[i] = sw.queue[i].element
+ 		}
+ 	}
+ 
+-	// move the window
+-	sw.queue = remainingElements
++	// Drop everything at or before the new lower boundary and move the
++	// surviving suffix back to the front of the queue. Keeping the queue's
++	// backing array (and its spare capacity) avoids repeated growth when the
++	// producer appends the next arrivals.
++	remaining := n - keepStart
++	copy(sw.queue, sw.queue[keepStart:])
++	sw.queue = sw.queue[:remaining]
++	sw.sortedLen = remaining
+ 
+ 	return elements
+ }
+diff --git a/workspace/flow/sliding_window_opt_test.go b/workspace/flow/sliding_window_opt_test.go
+new file mode 100644
+index 0000000..6e288d7
+--- /dev/null
++++ b/workspace/flow/sliding_window_opt_test.go
+@@ -0,0 +1,232 @@
++package flow
++
++import (
++	"fmt"
++	"math/rand"
++	"sort"
++	"testing"
++	"time"
++)
++
++// Tests for the optimized SlidingWindow implementation. They exercise the
++// incremental ordering, the stable handling of equal event times and the
++// range of time.Time values (including the UnixNano overflow point).
++
++type optElement struct {
++	name string
++	at   time.Time
++}
++
++func optNames(elements []optElement) []string {
++	names := make([]string, len(elements))
++	for i, e := range elements {
++		names[i] = e.name
++	}
++	return names
++}
++
++func optEqualStrings(t *testing.T, what string, want, got []string) {
++	t.Helper()
++	if len(want) != len(got) {
++		t.Fatalf("%s: expected %v, got %v", what, want, got)
++	}
++	for i := range want {
++		if want[i] != got[i] {
++			t.Fatalf("%s: expected %v, got %v", what, want, got)
++		}
++	}
++}
++
++func TestOptimizedStableTiesAcrossAppends(t *testing.T) {
++	base := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
++	at := func(ms int) time.Time { return base.Add(time.Duration(ms) * time.Millisecond) }
++	sw := NewSlidingWindowWithOpts[optElement](200*time.Millisecond, 50*time.Millisecond,
++		SlidingWindowOpts[optElement]{
++			EventTimeExtractor: func(e optElement) time.Time { return e.at },
++			EmitPartialWindow:  true,
++		})
++	sw.lowerBoundary = base
++
++	var windows [][]optElement
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		for w := range sw.out {
++			windows = append(windows, w.([]optElement))
++		}
++	}()
++	appendRound := func(elements []optElement) {
++		for _, e := range elements {
++			sw.queue = append(sw.queue, timedElement[optElement]{element: e, eventTime: e.at})
++		}
++		sw.dispatchWindow()
++		for i := 1; i < len(sw.queue); i++ {
++			if sw.queue[i].eventTime.Before(sw.queue[i-1].eventTime) {
++				t.Fatalf("queue is not ordered after dispatch: %v", sw.queue)
++			}
++		}
++	}
++
++	appendRound([]optElement{
++		{"x1", at(80)}, {"y", at(90)}, {"old", at(70)},
++	})
++	appendRound([]optElement{
++		{"y2", at(90)}, {"x2", at(80)}, {"z", at(85)}, {"y3", at(90)},
++	})
++	close(sw.in)
++	<-done
++
++	if len(windows) != 2 {
++		t.Fatalf("expected 2 windows, got %d", len(windows))
++	}
++	optEqualStrings(t, "window 0", []string{"old", "x1", "y"}, optNames(windows[0]))
++	optEqualStrings(t, "window 1", []string{"old", "x1", "x2", "z", "y", "y2", "y3"}, optNames(windows[1]))
++
++	// x1 and x2 share an event time, and y/x1/old survived the first window;
++	// ties must keep the queue order (earlier arrivals first).
++	if len(sw.queue) != 0 {
++		t.Fatalf("expected an empty queue, got %v", sw.queue)
++	}
++}
++
++func TestOptimizedArrivalOrderAcrossTimeRanges(t *testing.T) {
++	loc := time.FixedZone("UTC+1", 3600)
++	wrapBase := time.Date(2262, 4, 11, 23, 42, 0, 0, time.UTC)
++	cases := []struct {
++		name  string
++		times []time.Time
++	}{
++		{
++			name: "radix range across UnixNano overflow",
++			times: []time.Time{
++				wrapBase.Add(30 * time.Minute),
++				time.Date(1800, 1, 1, 0, 0, 0, 0, time.UTC),
++				wrapBase.Add(10 * time.Minute),
++				time.Date(2000, 1, 1, 0, 0, 0, 0, loc),
++				wrapBase.Add(10 * time.Minute),
++				time.Date(2263, 1, 1, 0, 0, 0, 0, time.UTC),
++				wrapBase,
++			},
++		},
++		{
++			name: "wide range falls back to time comparison",
++			times: []time.Time{
++				time.Date(9999, 12, 31, 23, 59, 59, 0, time.UTC),
++				time.Time{},
++				time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC),
++				time.Date(2262, 4, 11, 23, 47, 16, 0, time.UTC),
++				time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC),
++			},
++		},
++		{
++			name: "processing time with monotonic reading",
++			times: []time.Time{
++				time.Now(),
++				time.Now().Add(-2 * time.Hour),
++				time.Now().Add(time.Hour),
++				time.Now().Add(-2 * time.Hour),
++			},
++		},
++	}
++
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			arrivals := make([]timedElement[optElement], len(tc.times))
++			for i, ts := range tc.times {
++				arrivals[i] = timedElement[optElement]{
++					element:   optElement{name: fmt.Sprintf("%d", i), at: ts},
++					eventTime: ts,
++				}
++			}
++			want := append([]timedElement[optElement](nil), arrivals...)
++			sort.SliceStable(want, func(i, j int) bool {
++				return want[i].eventTime.Before(want[j].eventTime)
++			})
++
++			sw := &SlidingWindow[optElement]{}
++			sw.sortArrivals(arrivals)
++			for i := 1; i < len(arrivals); i++ {
++				if arrivals[i].eventTime.Before(arrivals[i-1].eventTime) {
++					t.Fatalf("arrivals are not ordered: %v", arrivals)
++				}
++			}
++			optEqualStrings(t, "arrival order", optNames(timedElementsToElements(want)), optNames(timedElementsToElements(arrivals)))
++		})
++	}
++}
++
++func timedElementsToElements(elements []timedElement[optElement]) []optElement {
++	out := make([]optElement, len(elements))
++	for i, e := range elements {
++		out[i] = e.element
++	}
++	return out
++}
++
++// naiveDispatch is a deliberately simple reference implementation of the
++// documented dispatch semantics.
++func naiveDispatch(sw *SlidingWindow[optElement]) []optElement {
++	sort.SliceStable(sw.queue, func(i, j int) bool {
++		return sw.queue[i].eventTime.Before(sw.queue[j].eventTime)
++	})
++	upperBoundary := sw.lowerBoundary.Add(sw.windowSize)
++	sw.lowerBoundary = sw.lowerBoundary.Add(sw.slidingInterval)
++	var elements []optElement
++	var remaining []timedElement[optElement]
++	for _, e := range sw.queue {
++		if !e.eventTime.After(upperBoundary) {
++			elements = append(elements, e.element)
++		}
++		if e.eventTime.After(sw.lowerBoundary) {
++			remaining = append(remaining, e)
++		}
++	}
++	sw.queue = remaining
++	return elements
++}
++
++func TestOptimizedDispatchMatchesReference(t *testing.T) {
++	rng := rand.New(rand.NewSource(424242))
++	base := time.Date(2262, 4, 11, 23, 40, 0, 0, time.UTC)
++	windowSize := 30 * time.Second
++	slide := 5 * time.Second
++
++	opt := &SlidingWindow[optElement]{windowSize: windowSize, slidingInterval: slide}
++	opt.out = make(chan any, 64)
++	opt.lowerBoundary = base
++	ref := &SlidingWindow[optElement]{windowSize: windowSize, slidingInterval: slide}
++	ref.lowerBoundary = base
++
++	for round := 0; round < 12; round++ {
++		for i := 0; i < rng.Intn(15); i++ {
++			// Millisecond offsets around the UnixNano overflow point; late
++			// arrivals and duplicate event times are included on purpose.
++			offset := time.Duration(rng.Intn(90000)-60000) * time.Millisecond
++			at := base.Add(offset)
++			element := optElement{name: fmt.Sprintf("r%d-%d", round, i), at: at}
++			opt.queue = append(opt.queue, timedElement[optElement]{element: element, eventTime: at})
++			ref.queue = append(ref.queue, timedElement[optElement]{element: element, eventTime: at})
++		}
++		opt.dispatchWindow()
++		var got []optElement
++		select {
++		case window := <-opt.out:
++			got = window.([]optElement)
++		default:
++		}
++		want := naiveDispatch(ref)
++		optEqualStrings(t, fmt.Sprintf("round %d window", round), optNames(want), optNames(got))
++		if len(opt.queue) != len(ref.queue) {
++			t.Fatalf("round %d: queue length %d, want %d", round, len(opt.queue), len(ref.queue))
++		}
++		for i := range opt.queue {
++			if opt.queue[i].element.name != ref.queue[i].element.name ||
++				!opt.queue[i].eventTime.Equal(ref.queue[i].eventTime) {
++				t.Fatalf("round %d: remaining queue differs at %d", round, i)
++			}
++		}
++		if !opt.lowerBoundary.Equal(ref.lowerBoundary) {
++			t.Fatalf("round %d: lowerBoundary %v, want %v", round, opt.lowerBoundary, ref.lowerBoundary)
++		}
++	}
++}

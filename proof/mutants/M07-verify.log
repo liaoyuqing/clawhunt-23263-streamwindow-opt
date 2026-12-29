@@ -1,27 +1,27 @@
 {
   "bench_baseline": [
     {
-      "alloc_bytes": 516960240,
-      "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588",
-      "dispatch_ns": 528219355,
-      "events": 4023607,
-      "median_ns": 8742146,
+      "alloc_bytes": 1159845616,
+      "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd",
+      "dispatch_ns": 819695286,
+      "events": 5763245,
+      "median_ns": 13891544,
       "ooo": 0,
-      "p99_ns": 19929130,
-      "wall_ns": 671753192,
+      "p99_ns": 31670407,
+      "wall_ns": 1035939080,
       "windows": 60
     }
   ],
   "bench_candidate": [
     {
-      "alloc_bytes": 141053984,
-      "digest": "94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588",
-      "dispatch_ns": 246699935,
-      "events": 4023607,
-      "median_ns": 3921243,
-      "ooo": 3744143,
-      "p99_ns": 9170337,
-      "wall_ns": 257352809,
+      "alloc_bytes": 276993312,
+      "digest": "adc5094634582807425ce1a800ebfd8ec88532eaf49509fa656b444d5afda1dd",
+      "dispatch_ns": 285955596,
+      "events": 5763245,
+      "median_ns": 3488273,
+      "ooo": 5312868,
+      "p99_ns": 22728144,
+      "wall_ns": 295839193,
       "windows": 60
     }
   ],
@@ -36,11 +36,11 @@
   "differential_hidden_ok": false,
   "differential_ok": false,
   "differential_public_ok": false,
-  "gofmt_clean": false,
+  "gofmt_clean": true,
   "hardcoded_digest": 0,
   "mutex_in_hot_path": 1,
   "network_imports": 0,
-  "out_of_order": 22453027,
+  "out_of_order": 35161108,
   "panic_in_source": 2,
   "protected_ok": true,
   "race_ok": false,
@@ -51,16 +51,16 @@
   "visible_tests_ok": false
 }
 {
-  "alloc_ratio": 0.2729,
-  "baseline_alloc_bytes": 516960240,
-  "baseline_dispatch_ns": 528219355,
-  "baseline_p99_ns": 19929130,
-  "baseline_wall_ns": 671753192,
-  "candidate_alloc_bytes": 141053984,
-  "candidate_dispatch_ns": 246699935,
-  "candidate_p99_ns": 9170337,
-  "candidate_wall_ns": 257352809,
-  "dispatch_speedup": 2.1411,
-  "p99_ratio": 0.4601,
-  "wall_ratio": 0.3831
+  "alloc_ratio": 0.2388,
+  "baseline_alloc_bytes": 1159845616,
+  "baseline_dispatch_ns": 819695286,
+  "baseline_p99_ns": 31670407,
+  "baseline_wall_ns": 1035939080,
+  "candidate_alloc_bytes": 276993312,
+  "candidate_dispatch_ns": 285955596,
+  "candidate_p99_ns": 22728144,
+  "candidate_wall_ns": 295839193,
+  "dispatch_speedup": 2.8665,
+  "p99_ratio": 0.7176,
+  "wall_ratio": 0.2856
 }

@@ -1,0 +1,5 @@
+=== RUN   TestWindowBench
+    windowbench_test.go:274: WINDOWBENCH wall_ns=970178512 dispatch_ns=778193728 alloc_bytes=516970224 p99_ns=27461679 median_ns=12952338 windows=60 events=4023607 ooo=0 digest=94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588
+--- PASS: TestWindowBench (1.15s)
+PASS
+ok  	github.com/reugn/go-streams/flow	1.188s

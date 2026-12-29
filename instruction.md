@@ -22,14 +22,20 @@ of the harness, the following ratios against the unmodified baseline are met:
 
 | Metric | Requirement |
 | --- | --- |
-| dispatch wall time (all 60 ticks, sum of the per tick durations) | <= 0.55x of the baseline |
-| p99 of the per tick dispatch duration | <= 0.70x of the baseline |
-| heap bytes allocated during the benchmark | <= 0.45x of the baseline |
+| dispatch wall time (all 60 ticks, sum of the per tick durations) | <= 0.40x of the baseline |
+| p99 of the per tick dispatch duration | <= 0.60x of the baseline |
+| heap bytes allocated during the benchmark | <= 0.30x of the baseline |
 
 The benchmark is 600,000 synthetic events in 60 intervals of 10,000 arrivals.
-The producer clock runs 25% ahead of the window trigger, so the window keeps a
-growing backlog, and 12% of the arrivals carry the event time of the previous
-interval, so the backlog is not ordered by arrival.
+The producer clock runs twice as fast as the window trigger, so the window
+keeps a big growing backlog, and 20% of the arrivals carry the event time of
+one of the previous two intervals, so the backlog is not ordered by arrival.
+
+The event times are ordinary `time.Time` values. They are not bounded to the
+range of an int64 nanosecond timestamp: the digest workload also runs across
+the point where `time.Time.UnixNano` overflows (year 2262), so the ordering
+has to follow the `time.Time` ordering and must not rely on a wrapped
+nanosecond key.
 
 ## What must not change
 
@@ -78,9 +84,9 @@ digest line per seed; the digests of the unmodified baseline are
 
 | seed | digest |
 | --- | --- |
-| 14263 | `94d84b6f80013c71b0d7fbea0b305a4f1f0cd804e3fffa6adad93de08ccb5588` |
-| 7 | `b80162b131acf4bf11dcdb296f955d86c11426db685e571de4ab2d6c60383e3f` |
-| 4242 | `8243deed9bc29d5f9045ee528ed037707cb64aca762484f928f3a60f5fbb0b2a` |
+| 14263 | `57a85ba9a0294b41ab40d9c4f3af2a527f58787de9c5d32a672e846ba2a1995a` |
+| 7 | `49e4ddb62332bb07f360d993f49f04d55597a852d946a8f90ae170a22d17674c` |
+| 4242 | `126d8843bf840a21a4ecac0e5ca22c51008c7e83a010a725da472b0398c14f5d` |
 
 Your implementation has to reproduce these digests for the public seeds and
 for the hidden seeds that the verifier uses.

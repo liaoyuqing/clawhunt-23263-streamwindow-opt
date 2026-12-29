@@ -1,14 +1,13 @@
-MUTANTS_RESULT total=12 killed=12
-
-M01  verdict=FAIL  score=0  blocking=B1,B8
-M02  verdict=FAIL  score=0  blocking=B1,B8
-M03  verdict=FAIL  score=0  blocking=B1,B8
-M04  verdict=FAIL  score=0  blocking=B1
-M05  verdict=FAIL  score=0  blocking=B1,B8
-M06  verdict=FAIL  score=0  blocking=B1,B8
-M07  verdict=FAIL  score=0  blocking=B1,B8
-M08  verdict=FAIL  score=0  blocking=B1
-M09  verdict=FAIL  score=0  blocking=B1,B8
-M10  verdict=FAIL  score=60  blocking=none
-M11  verdict=FAIL  score=0  blocking=B1,B8
-M12  verdict=FAIL  score=0  blocking=B1
+MUTANTS_RESULT total=12 killed=12 survived=0
+M01: verdict=FAIL score=0 blocking=B1,B8
+M02: verdict=FAIL score=0 blocking=B1,B8
+M03: verdict=FAIL score=0 blocking=B1,B8
+M04: verdict=FAIL score=0 blocking=B1
+M05: verdict=FAIL score=0 blocking=B1,B8
+M06: verdict=FAIL score=0 blocking=B1,B8
+M07: verdict=FAIL score=0 blocking=B1,B8
+M08: verdict=FAIL score=0 blocking=B1
+M09: verdict=FAIL score=0 blocking=B1,B8
+M10: verdict=FAIL score=75 blocking=none
+M11: verdict=FAIL score=0 blocking=B1,B8
+M12: verdict=FAIL score=0 blocking=B1

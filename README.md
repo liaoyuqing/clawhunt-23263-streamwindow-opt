@@ -50,8 +50,11 @@ docker run --rm -v "$PWD/environment/workspace:/workspace" -w /workspace \
 
 | Candidate | Score | Blocking | Dispatch wall time | p99 | Allocated bytes |
 | --- | --- | --- | --- | --- | --- |
-| unmodified baseline | 55/100 (FAIL) | none | 514 ms (1.00x) | 17.3 ms (1.00x) | 517 MB (1.00x) |
-| reference solution | 100/100 (PASS) | none | 269 ms (0.52x) | 15.6 ms (0.91x) | 141 MB (0.27x) |
+| unmodified baseline | 60/100 (FAIL) | none | 984 ms (1.00x) | 38.6 ms (1.00x) | 1,160 MB (1.00x) |
+| reference solution | 100/100 (PASS) | none | 292 ms (0.32x) | 22.0 ms (0.55x) | 277 MB (0.24x) |
 
-The numbers are the medians of three runs inside the task container; the
-evidence is in `proof/`.
+The numbers are the medians of five interleaved runs inside the task container
+(`streamwindow-opt-14264`); the evidence is in `proof/`. The verifier itself
+uses the pristine baseline directory for the comparison, so the reported ratios
+are computed from the two `go test -run TestWindowBench` outputs of the same
+verification run.
